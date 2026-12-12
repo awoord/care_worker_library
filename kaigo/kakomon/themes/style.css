@@ -330,7 +330,8 @@ a.site-brand:focus-visible {
 
 /* ルビ・正解・解説で見た目を揃える */
 .ruby-toggle,
-.quiz-reveal-all {
+.quiz-reveal-all,
+.quiz-deepl-en {
         appearance: none;
         border: 1px solid var(--border);
         border-radius: 999px;
@@ -377,6 +378,43 @@ a.site-brand:focus-visible {
 /* ルビON・全表示ONは同じ青ハイライト（取り消し線は使わない） */
 #rubyToggle[aria-pressed="true"],
 .ruby-toggle.explain-all-toggle[aria-pressed="true"] {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+}
+
+/* 旧1問トグルは廃止 */
+#focusOneToggle,
+#focusOneExit,
+.focus-one-card-exit {
+        display: none !important;
+}
+
+/* 番号タップで1問フォーカス（display:none だと詰まるので visibility） */
+#questionList.is-focus-active .question-card:not(.is-focus) {
+        visibility: hidden;
+        pointer-events: none;
+}
+
+button.badge-id-focus {
+        cursor: pointer;
+        border: 1px solid transparent;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.35;
+        appearance: none;
+        -webkit-appearance: none;
+}
+
+button.badge-id-focus:hover,
+button.badge-id-focus:focus-visible {
+        border-color: var(--accent);
+        color: var(--accent);
+        outline: none;
+}
+
+button.badge-id-focus[aria-pressed="true"] {
         background: var(--accent-soft);
         border-color: var(--accent);
         color: var(--accent);
@@ -891,7 +929,8 @@ h1 {
         min-width: 0;
 }
 
-.quiz-reveal-all {
+.quiz-reveal-all,
+.quiz-deepl-en {
         display: inline-grid;
         justify-items: center;
         align-items: center;
@@ -905,9 +944,15 @@ h1 {
         white-space: nowrap;
 }
 
+.quiz-deepl-en:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+}
+
 /* display 指定が [hidden] を上書きするため明示。印刷用畳みでも出さない */
 .quiz-reveal-all[hidden],
-.header-chrome-collapsed .quiz-reveal-all {
+.header-chrome-collapsed .quiz-reveal-all,
+.header-chrome-collapsed .quiz-deepl-en {
         display: none !important;
 }
 
@@ -1002,6 +1047,8 @@ h1 {
         word-break: break-word;
         max-width: 100%;
         min-width: 0;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
 }
 
 .stem-emphasis {
@@ -1080,6 +1127,8 @@ h1 {
         line-height: var(--content-line-height);
         letter-spacing: -0.01em;
         color: var(--text);
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
 }
 
 .choices {
@@ -1110,6 +1159,8 @@ h1 {
         min-width: 0;
         /* overflow:hidden だと上ルビが切れる／重なり判定が崩れるので触らない */
         overflow: visible;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
 }
 
 .choice-body {
@@ -1403,12 +1454,23 @@ h1 {
         line-height: 1;
         /* 親の letter-spacing が負だと隣ルビが重なるので打ち消す */
         letter-spacing: 0;
+        /* ルビ付き親字と通常文字の自動拡大差を防ぐ */
+        font-size: 1em;
+        font-family: inherit;
+        font-weight: inherit;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
 }
 
 .ruby-base {
         display: block;
         line-height: 1;
         letter-spacing: 0;
+        font-size: 1em;
+        font-family: inherit;
+        font-weight: inherit;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
 }
 
 .ruby-pair > rt,
@@ -1428,6 +1490,7 @@ h1 {
         user-select: none;
         -webkit-user-select: none;
         -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
 }
 
 /* ルビOFF: 高さを保ったまま隠す（トグルで行が跳ねない）。選択にも読みが入りにくい */
@@ -1669,7 +1732,8 @@ body:not(.ruby-off) .hikaku-table .vocab-term.has-vocab-gloss.is-gloss-open .rub
         }
 }
 
-@media (max-width: 480px) {
+/* 縦スマホ＋横向きスマホ（幅は広いが短冊型）で本文サイズを揃える */
+@media (max-width: 480px), ((max-width: 926px) and (max-height: 480px)) {
         :root {
                 --content-line-height: 1.98;
                 /* スマホ: PCより寄せる */
@@ -1683,9 +1747,20 @@ body:not(.ruby-off) .hikaku-table .vocab-term.has-vocab-gloss.is-gloss-open .rub
 
         .stem,
         .choice,
-        .question-note {
+        .question-note,
+        .choice-explain {
                 font-size: 15.5px;
                 line-height: var(--content-line-height);
+                -webkit-text-size-adjust: 100%;
+                text-size-adjust: 100%;
+        }
+
+        /* ルビ付き親字とルビなし文字の見かけサイズを揃える */
+        .ruby-pair,
+        .ruby-base {
+                font-size: 1em;
+                -webkit-text-size-adjust: 100%;
+                text-size-adjust: 100%;
         }
 
         .question-card {
@@ -1704,7 +1779,8 @@ body:not(.ruby-off) .hikaku-table .vocab-term.has-vocab-gloss.is-gloss-open .rub
                 font-size: 11px;
         }
 
-        .quiz-reveal-all {
+        .quiz-reveal-all,
+        .quiz-deepl-en {
                 height: 24px;
                 min-height: 24px;
                 min-width: 2.2rem;

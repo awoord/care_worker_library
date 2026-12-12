@@ -232,11 +232,11 @@ def write_html(spec: dict, total: int) -> None:
       </button>
       <p class="site-brand" aria-label="介護福祉士国家試験対策">介護福祉士国家試験対策</p>
       <nav id="siteNav" class="site-nav" aria-label="サイト内移動">
-        <a class="site-nav-link" href="/kaigo/kakomon/themes/view.html?t=b146eeffd742">テキスト</a>
-        <a class="site-nav-link" href="/kaigo/kakomon/bank/">カコモン・バンク</a>
+        <a class="site-nav-link" href="/kaigo/text/">テキスト</a>
         <a class="site-nav-link is-current" href="/kaigo/kakomon/themes/" aria-current="page">テーマ</a>
-        <a class="site-nav-link" href="/kaigo/kakomon/type/">出題タイプ</a>
-        <a class="site-nav-link" href="/kaigo/kakomon/challenge/">年度タイプ</a>
+        <a class="site-nav-link" href="/kaigo/kakomon/bank/">苦手攻略</a>
+
+        <a class="site-nav-link" href="/kaigo/kakomon/challenge/">過去問</a>
         <a class="site-nav-link" href="/kaigo/kakomon/appendix/">付録</a>
       </nav>
     </div>

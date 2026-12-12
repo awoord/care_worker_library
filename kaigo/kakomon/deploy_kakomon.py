@@ -575,7 +575,7 @@ def upload_site() -> None:
     ftps.quit()
     print(f"\n（過去問検索ルートはデプロイ対象外）")
     print(f"番号サーチ: {PUBLIC_URL}number/?_cb={version}")
-    print(f"年度タイプ: {PUBLIC_URL}challenge/?_cb={version}")
+    print(f"過去問: {PUBLIC_URL}challenge/?_cb={version}")
     print(f"出題タイプ: {PUBLIC_URL}type/?_cb={version}")
     print(f"これ、出た？: {PUBLIC_URL}term/?_cb={version}")
 

@@ -3,6 +3,7 @@
 
 - hikaku-jiritsu.html … ◯の言い回し一覧（✕と同形式）
 - hikaku-jiritsu-kata.html … ◯型と✕型の比較表のみ（↔）
+- hikaku-jiritsu-cards.html … フラッシュカード（付録・一問一答）
 """
 
 from __future__ import annotations
@@ -42,28 +43,32 @@ CARDS_JSON_NAME = "hikaku-jiritsu-cards.json"
 TITLE = "国試で◯になる選択肢"
 KATA_TITLE = "適切と不適切の型"
 VS_TITLE = "国試を解くための比較表"
-CARDS_TITLE = "言い回しカード"
+CARDS_TITLE = "フラッシュカード"
 JSON_URL = f"data/{JSON_NAME}"
 KATA_JSON_URL = f"data/{KATA_JSON_NAME}"
 VS_JSON_URL = f"data/{VS_JSON_NAME}"
 CARDS_JSON_URL = f"data/{CARDS_JSON_NAME}"
+QUESTIONS_JSON = ROOT / "kaigo" / "kakomon" / "questions.json"
 
-# ↔比較表: ◯番号 → ✕番号（5カテゴリすべて対あり）
+# True: カードに過去問の問い文（stem）を付ける。読みにくければ False に戻して再生成。
+CARDS_ATTACH_STEM = True
+
+# ↔比較表: ◯番号 → ✕番号（原則5カテゴリで1対1）
 KATA_OK_TO_NG = {
-    1: 1,  # 利用者中心 ↔ 介護福祉職・他者が中心
-    2: 2,  # 自立支援 ↔ 自立を妨げる行為
-    3: 3,  # コンプライアンス ↔ 越権行為
-    4: 4,  # コミュニケーション ↔ 不適切なコミュニケーション
-    5: 5,  # チームアプローチ ↔ 誤ったチームアプローチ
+    1: 1,  # 利用者主体 ↔ 「利用者主体の原則」からの逸脱
+    2: 2,  # 自立支援 ↔ 「自立支援の原則」からの逸脱
+    3: 3,  # コンプライアンス ↔ 「コンプライアンスの原則」からの逸脱
+    4: 4,  # コミュニケーション ↔ 「コミュニケーションの原則」からの逸脱
+    5: 5,  # チームアプローチ ↔ 「チームアプローチの原則」からの逸脱
 }
 
 # カード用: 対の◯✕を同じカテゴリにまとめ、判定フィルタで出し分ける
 CARD_CATEGORY_BY_PAIR = {
-    1: "利用者中心",  # ◯利用者中心 + ✕介護福祉職・他者が中心
-    2: "自立支援",  # ◯自立支援 + ✕自立を妨げる行為
-    3: "コンプライアンス",  # ◯コンプライアンス + ✕越権行為
-    4: "コミュニケーション",  # ◯コミュニケーション + ✕不適切なコミュニケーション
-    5: "チームアプローチ",  # ◯チームアプローチ + ✕誤ったチームアプローチ
+    1: "利用者主体の原則",
+    2: "自立支援の原則",
+    3: "コンプライアンスの原則",
+    4: "コミュニケーションの原則",
+    5: "チームアプローチの原則",
 }
 
 RE_SUMMARY_ROW = re.compile(
@@ -170,13 +175,12 @@ def page_shell(
         [
             nav_link(
                 "text",
-                "/kaigo/kakomon/themes/view.html?t=b146eeffd742",
+                "/kaigo/text/",
                 "テキスト",
             ),
-            nav_link("bank", "/kaigo/kakomon/bank/", "カコモン・バンク"),
             nav_link("themes", "/kaigo/kakomon/themes/", "テーマ"),
-            nav_link("type", "/kaigo/kakomon/type/", "出題タイプ"),
-            nav_link("challenge", "/kaigo/kakomon/challenge/", "年度タイプ"),
+            nav_link("bank", "/kaigo/kakomon/bank/", "苦手攻略"),
+            nav_link("challenge", "/kaigo/kakomon/challenge/", "過去問"),
             nav_link("appendix", "/kaigo/kakomon/appendix/", "付録"),
         ]
     )
@@ -453,6 +457,39 @@ def card_plain_text(text: str) -> str:
     return t
 
 
+def load_questions_by_id() -> dict[str, dict]:
+    if not QUESTIONS_JSON.is_file():
+        return {}
+    payload = json.loads(QUESTIONS_JSON.read_text(encoding="utf-8"))
+    out: dict[str, dict] = {}
+    for q in payload.get("questions") or []:
+        qid = str(q.get("id") or "").strip()
+        if qid:
+            out[qid] = q
+    return out
+
+
+def question_stem_text(question: dict | None) -> str:
+    """過去問本文から問いの文だけを取る（創作なし・原文のみ）。
+
+    事例付きは「選びなさい」等を含む段落を優先。なければ末尾段落。
+    """
+    if not question:
+        return ""
+    body = question.get("body") or []
+    if isinstance(body, str):
+        parts = [body.strip()] if body.strip() else []
+    else:
+        parts = [str(p).strip() for p in body if str(p).strip()]
+    if not parts:
+        return ""
+    markers = ("選びなさい", "適切なもの", "正しいもの", "不適切なもの")
+    for part in reversed(parts):
+        if any(m in part for m in markers):
+            return part
+    return parts[-1]
+
+
 def build_cards(
     ok_secs: list[dict], ng_secs: list[dict], qb_ids: set[str]
 ) -> tuple[list[dict], list[str]]:
@@ -460,6 +497,7 @@ def build_cards(
     cards: list[dict] = []
     categories: list[str] = []
     seen_cat: set[str] = set()
+    questions = load_questions_by_id() if CARDS_ATTACH_STEM else {}
 
     def push_cat(title: str) -> None:
         if title and title not in seen_cat:
@@ -469,15 +507,19 @@ def build_cards(
     def push_section(sec: dict, kind: str, category: str) -> None:
         push_cat(category)
         for entry in sec["entries"]:
-            cards.append(
-                {
-                    "text": card_plain_text(entry["text"]),
-                    "kind": kind,
-                    "category": category,
-                    "qid": entry["qid"],
-                    "inQb": entry["qid"] in qb_ids,
-                }
-            )
+            qid = entry["qid"]
+            item = {
+                "text": card_plain_text(entry["text"]),
+                "kind": kind,
+                "category": category,
+                "qid": qid,
+                "inQb": qid in qb_ids,
+            }
+            if CARDS_ATTACH_STEM:
+                stem = question_stem_text(questions.get(qid))
+                if stem:
+                    item["stem"] = stem
+            cards.append(item)
 
     ok_by = {s["num"]: s for s in ok_secs}
     ng_by = {s["num"]: s for s in ng_secs}
@@ -516,7 +558,7 @@ def cards_main_html() -> str:
       <option value="all">すべて</option>
     </select>
   </label>
-  <label class="jiritsu-cards-field">
+  <label class="jiritsu-cards-field jiritsu-cards-field--cat">
     <span class="jiritsu-cards-field-label">カテゴリ</span>
     <select id="jiritsuCardsCategory">
       <option value="">すべて</option>
@@ -526,31 +568,50 @@ def cards_main_html() -> str:
     <span class="jiritsu-cards-field-label">判定</span>
     <select id="jiritsuCardsKind">
       <option value="all" selected>すべて</option>
-      <option value="ng">✕のみ</option>
       <option value="ok">◯のみ</option>
+      <option value="ng">✕のみ</option>
     </select>
   </label>
-  <label class="jiritsu-cards-shuffle">
-    <input type="checkbox" id="jiritsuCardsShuffle">
-    <span>シャッフル</span>
+  <label class="jiritsu-cards-field jiritsu-cards-field--shuffle">
+    <span class="jiritsu-cards-field-label">シャッフル</span>
+    <span class="jiritsu-cards-shuffle-box">
+      <input type="checkbox" id="jiritsuCardsShuffle" aria-label="シャッフルする">
+    </span>
+  </label>
+  <label class="jiritsu-cards-field jiritsu-cards-field--shuffle">
+    <span class="jiritsu-cards-field-label">問題文</span>
+    <span class="jiritsu-cards-shuffle-box">
+      <input type="checkbox" id="jiritsuCardsStem" checked aria-label="過去問の問題文を付ける">
+    </span>
   </label>
 </div>
 
 <article class="jiritsu-card" id="jiritsuCard" hidden>
-  <div class="jiritsu-card-face" id="jiritsuCardReveal" role="button" tabindex="0">
-    <p class="jiritsu-card-text" id="jiritsuCardText">
-      <span class="jiritsu-card-mark" id="jiritsuCardMark" hidden></span><span class="jiritsu-card-body" id="jiritsuCardBody"></span><button type="button" class="hikaku-qid jiritsu-card-qid" id="jiritsuCardQid" hidden></button>
-    </p>
+  <button type="button" class="quiz-deepl-en jiritsu-card-deepl" id="jiritsuCardDeepl" aria-label="この文言をDeepLで英訳する" title="DeepLで英訳">英</button>
+  <div class="jiritsu-card-face" id="jiritsuCardReveal">
+    <div class="jiritsu-card-stack">
+      <div class="jiritsu-card-mark-row" aria-hidden="true">
+        <span class="jiritsu-card-mark" id="jiritsuCardMark" hidden></span>
+      </div>
+      <p class="jiritsu-card-stem" id="jiritsuCardStem" hidden></p>
+      <p class="jiritsu-card-text" id="jiritsuCardText">
+        <span class="jiritsu-card-body" id="jiritsuCardBody"></span>
+      </p>
+      <div class="jiritsu-card-meta">
+        <span class="jiritsu-card-principle" id="jiritsuCardPrinciple" hidden></span>
+        <button type="button" class="hikaku-qid jiritsu-card-qid" id="jiritsuCardQid" hidden></button>
+      </div>
+    </div>
   </div>
 </article>
 
-<p class="jiritsu-cards-progress" id="jiritsuCardsProgress" aria-live="polite"></p>
-
-<p class="jiritsu-cards-empty" id="jiritsuCardsEmpty" hidden>該当する文言がありません。</p>
-
-<div class="jiritsu-cards-nav">
-  <button type="button" class="jiritsu-cards-nav-btn" id="jiritsuCardsPrev">戻る</button>
-  <button type="button" class="jiritsu-cards-nav-btn jiritsu-cards-nav-btn--next" id="jiritsuCardsNext">次へ</button>
+<div class="jiritsu-cards-footer">
+  <p class="jiritsu-cards-progress" id="jiritsuCardsProgress" aria-live="polite"></p>
+  <p class="jiritsu-cards-empty" id="jiritsuCardsEmpty" hidden>該当する文言がありません。</p>
+  <div class="jiritsu-cards-nav">
+    <button type="button" class="jiritsu-cards-nav-btn" id="jiritsuCardsPrev">戻る</button>
+    <button type="button" class="jiritsu-cards-nav-btn jiritsu-cards-nav-btn--next" id="jiritsuCardsNext">次へ</button>
+  </div>
 </div>
 """.strip()
 
@@ -647,10 +708,32 @@ def main() -> None:
             encoding="utf-8",
         )
 
-        # 言い回しカードは授業で使わないため生成しない（残骸があれば削除）
+        # フラッシュカード（付録・1枚ずつめくる）
+        cards, categories = build_cards(sections, ng_sections, qb_ids)
+        cards_payload = {
+            "title": CARDS_TITLE,
+            "cards": cards,
+            "categories": categories,
+            "items": vs_payload.get("items") or {},
+            "missing": vs_payload.get("missing") or [],
+            "count": len(cards),
+            "attachStem": CARDS_ATTACH_STEM,
+        }
+        APPENDIX_DATA_DIR.mkdir(parents=True, exist_ok=True)
+        write_json(APPENDIX_DATA_DIR / CARDS_JSON_NAME, cards_payload)
+        (APPENDIX_DIR / CARDS_HTML_NAME).write_text(
+            page_shell(
+                CARDS_TITLE,
+                "hikaku-page hikaku-page--jiritsu-cards",
+                CARDS_JSON_URL,
+                cards_main_html(),
+                extra_body_attrs=f'data-cards-json="{CARDS_JSON_URL}"',
+                nav_current="appendix",
+            ),
+            encoding="utf-8",
+        )
+        # themes 側の残骸があれば削除（公開先は付録のみ）
         for stale in (
-            APPENDIX_DIR / CARDS_HTML_NAME,
-            APPENDIX_DATA_DIR / CARDS_JSON_NAME,
             THEMES_DIR / CARDS_HTML_NAME,
             DATA_DIR / CARDS_JSON_NAME,
         ):
@@ -659,6 +742,9 @@ def main() -> None:
 
         n_correct = sum(len(s["entries"]) for s in sections)
         n_red = sum(1 for s in sections for e in s["entries"] if e["red"])
+        n_ok_cards = sum(1 for c in cards if c.get("kind") == "ok")
+        n_ng_cards = sum(1 for c in cards if c.get("kind") == "ng")
+        n_qb_cards = sum(1 for c in cards if c.get("inQb"))
         miss = payload.get("missing") or []
         vs_miss = vs_payload.get("missing") or []
         print(
@@ -672,6 +758,10 @@ def main() -> None:
         print(
             f"自立支援言い回し対比 HTML: {THEMES_DIR / VS_HTML_NAME}"
             f"（対 {len(KATA_OK_TO_NG)} + 単独）"
+        )
+        print(
+            f"フラッシュカード HTML: {APPENDIX_DIR / CARDS_HTML_NAME}"
+            f"（{len(cards)} 枚 / QB {n_ok_cards} / ✕ {n_ng_cards} / QB {n_qb_cards}）"
         )
         print(
             f"自立支援適切マップ JSON: {DATA_DIR / JSON_NAME}"

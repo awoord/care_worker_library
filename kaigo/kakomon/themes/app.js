@@ -1647,6 +1647,33 @@ function applyExplainAllToAllCards() {
   }
 }
 
+function buildQuestionDeeplText(q) {
+  var lines = [];
+  var body = Array.isArray(q.body) ? q.body.join("\n") : String(q.body || "");
+  body = String(body || "").trim();
+  if (body) {
+    lines.push(body);
+  }
+  var choices = q.choices || [];
+  for (var i = 0; i < choices.length; i++) {
+    var c = choices[i];
+    var n = c && c.n != null ? c.n : i + 1;
+    var t = c && c.text != null ? String(c.text) : "";
+    lines.push(n + " " + t);
+  }
+  return lines.join("\n");
+}
+
+function openQuestionInDeepl(q) {
+  var text = buildQuestionDeeplText(q);
+  if (!text) {
+    return;
+  }
+  var url =
+    "https://www.deepl.com/translator#ja/en/" + encodeURIComponent(text);
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
 function wireAnswerCheck(card, q, trial) {
   card.classList.add("is-quiz-trial");
   card.__answerTrial = trial;
@@ -1677,7 +1704,24 @@ function wireAnswerCheck(card, q, trial) {
     if (qbBadge) {
       metaRow.insertBefore(revealAll, qbBadge);
     } else {
-      metaRow.appendChild(revealAll);
+    metaRow.appendChild(revealAll);
+    }
+    /* 「英」→ DeepL（問題文＋全肢） */
+    var enBtn = document.createElement("button");
+    enBtn.type = "button";
+    enBtn.className = "quiz-deepl-en";
+    enBtn.textContent = "英";
+    enBtn.setAttribute("aria-label", "この問題をDeepLで英訳する");
+    enBtn.title = "DeepLで英訳（問題文＋選択肢）";
+    enBtn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openQuestionInDeepl(q);
+    });
+    if (revealAll.nextSibling) {
+      metaRow.insertBefore(enBtn, revealAll.nextSibling);
+    } else {
+      metaRow.appendChild(enBtn);
     }
   }
 
@@ -1723,11 +1767,11 @@ function wireAnswerCheck(card, q, trial) {
             var node = sel.getRangeAt(0).commonAncestorContainer;
             var host = node && node.nodeType === 1 ? node : node && node.parentElement;
             if (host && li.contains(host)) {
-              return;
-            }
+          return;
+        }
           } catch (err) {
             /* ignore */
-          }
+      }
         }
         toggleChoice(li, trial, card);
       }
@@ -1744,7 +1788,7 @@ function wireAnswerCheck(card, q, trial) {
   } else if (isExplainAllOn()) {
     setAllChoices(card, trial, true);
   } else {
-    syncRevealAllButton(card);
+  syncRevealAllButton(card);
   }
 }
 
@@ -1780,17 +1824,23 @@ function appendQuestionCard(parent, q) {
   if (!parent || !q) {
     return null;
   }
-  var card = document.createElement("article");
-  card.className = "question-card";
-  card.id = "q-" + q.id;
+    var card = document.createElement("article");
+    card.className = "question-card";
+    card.id = "q-" + q.id;
 
-  var metaRow = document.createElement("div");
-  metaRow.className = "meta-row";
+    var metaRow = document.createElement("div");
+    metaRow.className = "meta-row";
 
-  var idBadge = document.createElement("span");
-  idBadge.className = "badge badge-id";
-  idBadge.textContent = q.round + "-" + q.number;
-  metaRow.appendChild(idBadge);
+  var idBadge = document.createElement("button");
+  idBadge.type = "button";
+  idBadge.className = "badge badge-id badge-id-focus";
+  idBadge.textContent = "【" + q.round + "-" + q.number + "】";
+  idBadge.title = "タップでこの問題だけ表示（もう一度で解除）";
+  idBadge.setAttribute(
+    "aria-label",
+    "【" + q.round + "-" + q.number + "】だけ表示／解除"
+  );
+    metaRow.appendChild(idBadge);
 
   var qbPrintNum = officialToQbPrintNumber(q.round, q.number);
   if (qbPrintNum != null && Number(qbPrintNum) !== Number(q.number)) {
@@ -1800,12 +1850,12 @@ function appendQuestionCard(parent, q) {
     metaRow.appendChild(printBadge);
   }
 
-  if (q.subject) {
-    var subBadge = document.createElement("span");
-    subBadge.className = "badge badge-subject";
+    if (q.subject) {
+      var subBadge = document.createElement("span");
+      subBadge.className = "badge badge-subject";
     fillWithRuby(subBadge, q.subject);
-    metaRow.appendChild(subBadge);
-  }
+      metaRow.appendChild(subBadge);
+    }
   var qbLabel = resolveQbLabel(q);
   if (qbLabel != null) {
     q.qb = qbLabel;
@@ -1814,95 +1864,94 @@ function appendQuestionCard(parent, q) {
     qbBadge.textContent = "QB." + qbLabel;
     metaRow.appendChild(qbBadge);
   }
-  card.appendChild(metaRow);
+    card.appendChild(metaRow);
 
-  var stem = document.createElement("div");
-  stem.className = "stem";
-  var bodyLines = q.body || [];
-  for (var b = 0; b < bodyLines.length; b++) {
-    var line = bodyLines[b];
-    if (!line || !String(line).trim()) {
-      continue;
+    var stem = document.createElement("div");
+    stem.className = "stem";
+    var bodyLines = q.body || [];
+    for (var b = 0; b < bodyLines.length; b++) {
+      var line = bodyLines[b];
+      if (!line || !String(line).trim()) {
+        continue;
+      }
+      var p = document.createElement("p");
+      fillStemWithRuby(p, line);
+      stem.appendChild(p);
     }
-    var p = document.createElement("p");
-    fillStemWithRuby(p, line);
-    stem.appendChild(p);
-  }
-  card.appendChild(stem);
+    card.appendChild(stem);
 
-  var figs = q.figures || [];
-  if (figs.length) {
-    var figWrap = document.createElement("div");
-    figWrap.className = "question-figures";
-    for (var fi = 0; fi < figs.length; fi++) {
-      var fig = document.createElement("figure");
-      fig.className = "question-figure";
-      var img = document.createElement("img");
-      img.className = "question-figure-img";
+    var figs = q.figures || [];
+    if (figs.length) {
+      var figWrap = document.createElement("div");
+      figWrap.className = "question-figures";
+      for (var fi = 0; fi < figs.length; fi++) {
+        var fig = document.createElement("figure");
+        fig.className = "question-figure";
+        var img = document.createElement("img");
+        img.className = "question-figure-img";
       img.src = kakomonAssetUrl(figs[fi] || "");
-      img.alt = "問題" + q.number + "の図";
-      img.loading = "lazy";
-      fig.appendChild(img);
-      figWrap.appendChild(fig);
+        img.alt = "問題" + q.number + "の図";
+        img.loading = "lazy";
+        fig.appendChild(img);
+        figWrap.appendChild(fig);
+      }
+      card.appendChild(figWrap);
     }
-    card.appendChild(figWrap);
-  }
 
-  if (q.note) {
-    var note = document.createElement("p");
-    note.className = "question-note";
-    fillWithRuby(note, q.note);
-    card.appendChild(note);
-  }
+    if (q.note) {
+      var note = document.createElement("p");
+      note.className = "question-note";
+      fillWithRuby(note, q.note);
+      card.appendChild(note);
+    }
 
-  var ul = document.createElement("ol");
-  ul.className = "choices";
-  ul.start = 1;
-  var choices = q.choices || [];
-  for (var c = 0; c < choices.length; c++) {
-    var choice = choices[c];
-    var li = document.createElement("li");
-    li.className = "choice";
-    li.setAttribute("data-choice-n", String(choice.n));
+    var ul = document.createElement("ol");
+    ul.className = "choices";
+    ul.start = 1;
+    var choices = q.choices || [];
+    for (var c = 0; c < choices.length; c++) {
+      var choice = choices[c];
+      var li = document.createElement("li");
+      li.className = "choice";
+      li.setAttribute("data-choice-n", String(choice.n));
 
-    var body = document.createElement("div");
-    body.className = "choice-body";
+      var body = document.createElement("div");
+      body.className = "choice-body";
 
-    var nWrap = document.createElement("span");
-    nWrap.className = "choice-n-wrap";
-    var n = document.createElement("span");
-    n.className = "choice-n";
-    n.textContent = String(choice.n);
-    nWrap.appendChild(n);
-    body.appendChild(nWrap);
+      var nWrap = document.createElement("span");
+      nWrap.className = "choice-n-wrap";
+      var n = document.createElement("span");
+      n.className = "choice-n";
+      n.textContent = String(choice.n);
+      nWrap.appendChild(n);
+      body.appendChild(nWrap);
 
-    var text = document.createElement("span");
-    text.className = "choice-text";
-    fillWithRuby(text, choice.text || "");
-    body.appendChild(text);
+      var text = document.createElement("span");
+      text.className = "choice-text";
+      fillWithRuby(text, choice.text || "");
+      body.appendChild(text);
 
-    li.appendChild(body);
+      li.appendChild(body);
 
-    var choiceFigs = q.choiceFigures || {};
-    var choiceFigSrc = choiceFigs[String(choice.n)];
-    if (choiceFigSrc) {
-      var cfig = document.createElement("img");
-      cfig.className = "choice-figure-img";
+      var choiceFigs = q.choiceFigures || {};
+      var choiceFigSrc = choiceFigs[String(choice.n)];
+      if (choiceFigSrc) {
+        var cfig = document.createElement("img");
+        cfig.className = "choice-figure-img";
       cfig.src = kakomonAssetUrl(choiceFigSrc);
-      cfig.alt = "選択肢" + choice.n + "の図";
-      cfig.loading = "lazy";
-      li.appendChild(cfig);
+        cfig.alt = "選択肢" + choice.n + "の図";
+        cfig.loading = "lazy";
+        li.appendChild(cfig);
+      }
+
+      ul.appendChild(li);
     }
+    card.appendChild(ul);
 
-    ul.appendChild(li);
+    var trial = getAnswerCheck(q);
+    if (trial) {
+      wireAnswerCheck(card, q, trial);
   }
-  card.appendChild(ul);
-
-  var trial = getAnswerCheck(q);
-  if (trial) {
-    wireAnswerCheck(card, q, trial);
-  }
-
   parent.appendChild(card);
   return card;
 }
@@ -1910,12 +1959,16 @@ function appendQuestionCard(parent, q) {
 function renderQuestions(questions) {
   var root = document.getElementById("questionList");
   root.textContent = "";
+  root.classList.remove("is-focus-active");
+  clearFocusOneCard();
+  syncHasQuestionListClass();
 
   if (!questions.length) {
     var empty = document.createElement("p");
     empty.className = "hint";
     empty.textContent = "該当する問題がありません。条件を変えて試してください。";
     root.appendChild(empty);
+    applyFocusOneMode();
     return;
   }
 
@@ -1924,6 +1977,7 @@ function renderQuestions(questions) {
   }
   markVocabGlossTerms(root);
   activateVocabGlossIfRubyOn();
+  applyFocusOneMode();
 }
 
 /* テキスト: 科目アコーディオン（指導順・区切り付き） */
@@ -2153,12 +2207,21 @@ function compareTextThemeQuestionsByQb(a, b) {
 }
 
 var textThemeLeadTheme = null;
+var textThemeLeadThemes = [];
 
 function appendTextThemeLeadAndBreak(root) {
-  if (!textThemeLeadTheme) {
+  var leads =
+    textThemeLeadThemes && textThemeLeadThemes.length
+      ? textThemeLeadThemes
+      : textThemeLeadTheme
+        ? [textThemeLeadTheme]
+        : [];
+  if (!leads.length) {
     return;
   }
-  appendThemeCard(root, textThemeLeadTheme, "");
+  for (var i = 0; i < leads.length; i++) {
+    appendThemeCard(root, leads[i], "");
+  }
   var sepLead = document.createElement("p");
   sepLead.className = "theme-block-label theme-block-label-break";
   sepLead.setAttribute("aria-hidden", "true");
@@ -2173,7 +2236,10 @@ function renderTextThemeBySubject(questions, options) {
   }
   options = options || {};
   root.textContent = "";
+  root.classList.remove("is-focus-active");
   root.classList.add("text-theme-question-list");
+  clearFocusOneCard();
+  syncHasQuestionListClass();
 
   var bySubject = {};
   for (var i = 0; i < questions.length; i++) {
@@ -2259,6 +2325,7 @@ function renderTextThemeBySubject(questions, options) {
 
   markVocabGlossTerms(root);
   activateVocabGlossIfRubyOn();
+  applyFocusOneMode();
 }
 
 function applyVocabularyWords(words) {
@@ -2317,10 +2384,10 @@ function setRubyHidden(hidden) {
   if (btn) {
     btn.setAttribute("aria-pressed", hidden ? "false" : "true");
     btn.textContent = "ルビ";
-    btn.setAttribute(
-      "aria-label",
-      hidden ? "ルビを表示する" : "ルビを非表示にする"
-    );
+  btn.setAttribute(
+    "aria-label",
+    hidden ? "ルビを表示する" : "ルビを非表示にする"
+  );
   }
   if (hidden) {
     hideVocabGlossPopup();
@@ -2571,6 +2638,35 @@ function pathIsUnder(prefix) {
   return path === prefix || path.indexOf(prefix) === 0;
 }
 
+/* テキスト専用URL: /kaigo/text/ （中身は themes のテキストテーマ） */
+var TEXT_THEME_SLUG = "b146eeffd742";
+var TEXT_SITE_HREF = "/kaigo/text/";
+var THEMES_SITE_BASE = "/kaigo/kakomon/themes/";
+
+function isTextSite() {
+  var path = (location && location.pathname) || "";
+  return path === "/kaigo/text" || path === "/kaigo/text/" || path.indexOf("/kaigo/text/") === 0;
+}
+
+function themesDataBase() {
+  return isTextSite() ? THEMES_SITE_BASE : "";
+}
+
+function resolveThemeViewHref(href, slug) {
+  var raw = String(href || "").trim();
+  if (!raw && slug) {
+    raw = "view.html?t=" + encodeURIComponent(slug);
+  }
+  if (!raw) return raw;
+  if (/^https?:\/\//i.test(raw) || raw.charAt(0) === "/") {
+    return raw;
+  }
+  if (isTextSite()) {
+    return THEMES_SITE_BASE + raw.replace(/^\.\//, "");
+  }
+  return raw;
+}
+
 /* ルビの右隣: これ出た？・番号サーチ（全ページ共通） */
 function wireQuickNavLinks() {
   var row = ensureHeaderToolRow();
@@ -2805,12 +2901,132 @@ function wireExplainAllToggle() {
   });
 }
 
+/* 番号【回-番号】タップで1問フォーカス（再タップ／Escで解除） */
+var focusOneWired = false;
+
+function pageHasQuestionList() {
+  return !!document.getElementById("questionList");
+}
+
+function syncHasQuestionListClass() {
+  if (!document.body) {
+    return;
+  }
+  document.body.classList.toggle("has-question-list", pageHasQuestionList());
+}
+
+function clearFocusOneCard() {
+  var list = document.getElementById("questionList");
+  if (list) {
+    list.classList.remove("is-focus-active");
+    list.style.paddingTop = "";
+  }
+  var focused = document.querySelectorAll(".question-card.is-focus");
+  for (var i = 0; i < focused.length; i++) {
+    focused[i].classList.remove("is-focus");
+  }
+  var btns = document.querySelectorAll(".badge-id-focus[aria-pressed='true']");
+  for (var b = 0; b < btns.length; b++) {
+    btns[b].setAttribute("aria-pressed", "false");
+  }
+}
+
+function focusOneCard(card) {
+  if (!card) {
+    return;
+  }
+  var list = document.getElementById("questionList");
+  if (!list || !list.contains(card)) {
+    return;
+  }
+  var prev = list.querySelectorAll(".question-card.is-focus");
+  for (var i = 0; i < prev.length; i++) {
+    prev[i].classList.remove("is-focus");
+  }
+  var oldBtns = list.querySelectorAll(".badge-id-focus[aria-pressed='true']");
+  for (var j = 0; j < oldBtns.length; j++) {
+    oldBtns[j].setAttribute("aria-pressed", "false");
+  }
+  list.style.paddingTop = "";
+  card.classList.add("is-focus");
+  list.classList.add("is-focus-active");
+  var btn = card.querySelector(".badge-id-focus");
+  if (btn) {
+    btn.setAttribute("aria-pressed", "true");
+  }
+}
+
+function toggleFocusOneCard(card) {
+  var list = document.getElementById("questionList");
+  if (
+    card &&
+    list &&
+    card.classList.contains("is-focus") &&
+    list.classList.contains("is-focus-active")
+  ) {
+    clearFocusOneCard();
+    return;
+  }
+  focusOneCard(card);
+}
+
+/* 後方互換：再描画後の呼び出し用（モード切替は廃止） */
+function applyFocusOneMode() {
+  syncHasQuestionListClass();
+  var stale = document.getElementById("focusOneToggle");
+  if (stale && stale.parentNode) {
+    stale.parentNode.removeChild(stale);
+  }
+}
+
+function wireFocusOneToggle() {
+  syncHasQuestionListClass();
+  applyFocusOneMode();
+  if (focusOneWired) {
+    return;
+  }
+  focusOneWired = true;
+
+  document.addEventListener(
+    "click",
+    function (ev) {
+      var btn =
+        ev.target && ev.target.closest
+          ? ev.target.closest(".badge-id-focus")
+          : null;
+      if (!btn) {
+        return;
+      }
+      var card = btn.closest(".question-card");
+      var list = document.getElementById("questionList");
+      if (!card || !list || !list.contains(card)) {
+        return;
+      }
+      ev.preventDefault();
+      toggleFocusOneCard(card);
+    },
+    false
+  );
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape" || ev.defaultPrevented) {
+      return;
+    }
+    var list = document.getElementById("questionList");
+    if (list && list.classList.contains("is-focus-active")) {
+      clearFocusOneCard();
+      ev.preventDefault();
+    }
+  });
+}
+
 function wireHeaderChrome() {
   ensureHeaderToolRow();
   ensureExamCountdown();
   wireAnswerShowToggle();
   wireExplainAllToggle();
   wireRubyToggle();
+  wireFocusOneToggle();
   wireQuickNavLinks();
   wireThemesNavLink();
 }
@@ -3010,7 +3226,7 @@ function themeDisplayLabel(item) {
 function appendThemeCard(parent, t, groupKey) {
   var a = document.createElement("a");
   a.className = "theme-card";
-  a.href = t.href || ("view.html?t=" + encodeURIComponent(t.slug));
+  a.href = resolveThemeViewHref(t.href, t.slug);
   if (t.slug) {
     a.id = themeCardDomId(t.slug);
     a.setAttribute("data-theme-slug", t.slug);
@@ -3111,6 +3327,14 @@ var THEMES_KORYAKU_MAPS = {
     href: "hikaku-jiritsu-vs.html",
     title: "国試を解くための比較表"
   },
+  jiritsuCards: {
+    href: "/kaigo/kakomon/appendix/hikaku-jiritsu-cards.html",
+    title: "フラッシュカード"
+  },
+  shutsudaiType: {
+    href: "/kaigo/kakomon/appendix/type.html",
+    title: "出題タイプ"
+  },
   jiritsu: {
     href: "hikaku-jiritsu.html",
     title: "国試で◯になる選択肢"
@@ -3198,21 +3422,25 @@ function renderThemeIndex(payload) {
     /\/themes\/?$/.test(location.pathname);
   var onBank = location.pathname.indexOf("/bank/") !== -1;
 
-  /* テーマ: 先頭にテキスト、その後は指定カテゴリ・指定順（優先して理解する問題は一覧に出さない） */
+  /* テーマ: 原則グループ → 優先して理解（独立）。テキストは /kaigo/text/ のみ */
   if (onThemes && (groups.length || ungrouped.length || themes.length)) {
-    var textTheme = findUngroupedTheme(ungrouped, "テキスト");
-    if (!textTheme) {
-      for (var ti = 0; ti < themes.length; ti++) {
-        if ((themes[ti].title || "") === "テキスト") {
-          textTheme = themes[ti];
+    var gensokuGroup = findThemeGroup(groups, "原則");
+    if (gensokuGroup) {
+      appendThemeGroup(root, gensokuGroup);
+    }
+    var yusenTheme = findUngroupedTheme(ungrouped, "優先して理解する問題");
+    if (!yusenTheme) {
+      for (var yi = 0; yi < themes.length; yi++) {
+        if ((themes[yi].title || "") === "優先して理解する問題") {
+          yusenTheme = themes[yi];
           break;
         }
       }
     }
-    if (textTheme) {
-      appendThemeCard(root, textTheme, "");
+    if (yusenTheme) {
+      appendThemeCard(root, yusenTheme, "");
     }
-    /* グループ未所属の追加テーマ（テキスト／優先して理解する問題以外） */
+    /* グループ未所属の追加テーマ（テキスト／優先して理解は上で処理） */
     for (var uiExtra = 0; uiExtra < ungrouped.length; uiExtra++) {
       var extraTheme = ungrouped[uiExtra];
       var extraTitle = (extraTheme && extraTheme.title) || "";
@@ -3223,10 +3451,6 @@ function renderThemeIndex(payload) {
         continue;
       }
       appendThemeCard(root, extraTheme, "");
-    }
-    var gensokuGroup = findThemeGroup(groups, "原則");
-    if (gensokuGroup) {
-      appendThemeGroup(root, gensokuGroup);
     }
     appendKoryakuIndexCards(root, ["jiritsuVs"]);
     var jiritsuGroup = findThemeGroup(groups, "利用者主体・自立支援");
@@ -3264,6 +3488,10 @@ function renderThemeIndex(payload) {
   }
 
   if (groups.length || ungrouped.length) {
+    var onAppendix = location.pathname.indexOf("/appendix/") !== -1;
+    if (onAppendix) {
+      appendKoryakuIndexCards(root, ["jiritsuCards", "shutsudaiType"]);
+    }
     for (var gi = 0; gi < groups.length; gi++) {
       var groupTitle = groups[gi].title || "";
       if (onBank && BANK_BLOCK_LABELS[groupTitle]) {
@@ -3382,7 +3610,7 @@ function applySiteBrandRuby() {
   var brand = document.querySelector(".site-brand");
   if (!brand) return;
   var label = "介護福祉士国家試験対策";
-  var href = "/kaigo/kakomon/themes/view.html?t=b146eeffd742";
+  var href = TEXT_SITE_HREF;
   if (brand.tagName !== "A") {
     var link = document.createElement("a");
     link.className = brand.className;
@@ -3418,6 +3646,9 @@ function bootIndex() {
 }
 
 function getThemeSlugFromUrl() {
+  if (isTextSite()) {
+    return TEXT_THEME_SLUG;
+  }
   try {
     var params = new URLSearchParams(window.location.search);
     return String(params.get("t") || "").trim();
@@ -3438,18 +3669,19 @@ function bootView() {
     return;
   }
   var bust = "_t=" + Date.now();
-  var rubyPromise = fetch("ruby.json?" + bust)
-    .then(function (res) {
+  var base = themesDataBase();
+  var rubyPromise = fetch(base + "ruby.json?" + bust)
+      .then(function (res) {
       return res.ok ? res.json() : [];
     })
     .catch(function () {
       return [];
     });
   var dataPromise = fetch(
-    "data/" + encodeURIComponent(slug) + ".json?" + bust
+    base + "data/" + encodeURIComponent(slug) + ".json?" + bust
   ).then(function (res) {
-    if (!res.ok) throw new Error("テーマデータの読み込みに失敗しました");
-    return res.json();
+        if (!res.ok) throw new Error("テーマデータの読み込みに失敗しました");
+        return res.json();
   });
   Promise.all([rubyPromise, dataPromise])
     .then(function (pair) {
@@ -3460,16 +3692,22 @@ function bootView() {
       }
       applySiteBrandRuby();
       var title = tightenThemeIndexSpacing(payload.title || "テーマ");
-      document.title = title;
-      var h1 = document.getElementById("themeTitle");
-      if (h1) {
+        document.title = title;
+        var h1 = document.getElementById("themeTitle");
+        if (h1) {
         h1.classList.remove("has-theme-hierarchy");
         fillThemeHierarchyTitle(h1, title);
-      }
-      var questions = payload.questions || [];
+        }
+        var questions = payload.questions || [];
       if (title === "テキスト") {
         textThemeAllQuestions = questions.slice();
-        textThemeLeadTheme = payload.leadTheme || null;
+        textThemeLeadThemes = Array.isArray(payload.leadThemes)
+          ? payload.leadThemes.slice()
+          : [];
+        textThemeLeadTheme = payload.leadTheme || textThemeLeadThemes[0] || null;
+        if (!textThemeLeadThemes.length && textThemeLeadTheme) {
+          textThemeLeadThemes = [textThemeLeadTheme];
+        }
         ensureTextThemeSearchPanel();
         setStatus(questions.length + " 問");
         setActiveHighlightTerms([]);
@@ -3480,27 +3718,27 @@ function bootView() {
         }
         return;
       }
-      var parts = partitionThemeQuestions(
-        questions,
-        payload.recentSessionMin,
-        payload.recentSessionMax,
-        !!payload.showAllInOrder
-      );
-      var displayCount =
-        payload.displayCount != null
-          ? payload.displayCount
-          : parts.initial.length;
-      setStatus(displayCount + " 問");
-      setActiveHighlightTerms([]);
-      renderQuestions(parts.initial);
-      renderThemeMoreButton(parts.older, displayCount);
-      if (payload.missing && payload.missing.length) {
-        console.warn("欠番", payload.missing);
-      }
-    })
-    .catch(function (err) {
-      showError(err && err.message ? err.message : "読み込みに失敗しました");
-    });
+        var parts = partitionThemeQuestions(
+          questions,
+          payload.recentSessionMin,
+          payload.recentSessionMax,
+          !!payload.showAllInOrder
+        );
+        var displayCount =
+          payload.displayCount != null
+            ? payload.displayCount
+            : parts.initial.length;
+        setStatus(displayCount + " 問");
+        setActiveHighlightTerms([]);
+        renderQuestions(parts.initial);
+        renderThemeMoreButton(parts.older, displayCount);
+        if (payload.missing && payload.missing.length) {
+          console.warn("欠番", payload.missing);
+        }
+      })
+      .catch(function (err) {
+        showError(err && err.message ? err.message : "読み込みに失敗しました");
+      });
 }
 
 function getKoryakuPageConfig() {
@@ -4094,15 +4332,20 @@ function bootJiritsuCards() {
   var catSelect = document.getElementById("jiritsuCardsCategory");
   var kindSelect = document.getElementById("jiritsuCardsKind");
   var shuffleToggle = document.getElementById("jiritsuCardsShuffle");
+  var stemToggle = document.getElementById("jiritsuCardsStem");
   var progressEl = document.getElementById("jiritsuCardsProgress");
   var cardEl = document.getElementById("jiritsuCard");
   var revealBtn = document.getElementById("jiritsuCardReveal");
   var markEl = document.getElementById("jiritsuCardMark");
+  var stemEl = document.getElementById("jiritsuCardStem");
   var bodyEl = document.getElementById("jiritsuCardBody");
+  var principleEl = document.getElementById("jiritsuCardPrinciple");
   var qidBtn = document.getElementById("jiritsuCardQid");
   var emptyEl = document.getElementById("jiritsuCardsEmpty");
   var prevBtn = document.getElementById("jiritsuCardsPrev");
   var nextBtn = document.getElementById("jiritsuCardsNext");
+  var deeplBtn = document.getElementById("jiritsuCardDeepl");
+  var STEM_PREF_KEY = "jiritsuCardsShowStem";
 
   var state = {
     all: [],
@@ -4110,6 +4353,54 @@ function bootJiritsuCards() {
     index: 0,
     revealed: false
   };
+
+  function stemEnabled() {
+    if (stemToggle) {
+      return !!stemToggle.checked;
+    }
+    return true;
+  }
+
+  function loadStemPref() {
+    if (!stemToggle) {
+      return;
+    }
+    try {
+      var raw = localStorage.getItem(STEM_PREF_KEY);
+      if (raw === "0") {
+        stemToggle.checked = false;
+      } else if (raw === "1") {
+        stemToggle.checked = true;
+      }
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
+  function saveStemPref() {
+    if (!stemToggle) {
+      return;
+    }
+    try {
+      localStorage.setItem(STEM_PREF_KEY, stemToggle.checked ? "1" : "0");
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
+  function principleLabel(card) {
+    var cat = String((card && card.category) || "").trim();
+    if (!cat) {
+      return "";
+    }
+    if (card.kind === "ng") {
+      if (cat.indexOf("から逸脱") >= 0) {
+        return cat;
+      }
+      return cat + "から逸脱";
+    }
+    return cat;
+  }
 
   function fillCategories(categories) {
     if (!catSelect) {
@@ -4180,7 +4471,13 @@ function bootJiritsuCards() {
         prevBtn.disabled = true;
       }
       if (nextBtn) {
+        nextBtn.textContent = "答え";
         nextBtn.disabled = true;
+        nextBtn.classList.add("jiritsu-cards-nav-btn--next");
+      }
+      if (deeplBtn) {
+        deeplBtn.disabled = true;
+        deeplBtn.hidden = true;
       }
       return;
     }
@@ -4193,6 +4490,15 @@ function bootJiritsuCards() {
     if (progressEl) {
       progressEl.textContent = state.index + 1 + " / " + state.deck.length;
     }
+    if (stemEl) {
+      var stemText = String(card.stem || "").trim();
+      var showStem = stemEnabled() && !!stemText;
+      stemEl.textContent = "";
+      if (showStem) {
+        fillWithRuby(stemEl, stemText);
+      }
+      stemEl.hidden = !showStem;
+    }
     if (bodyEl) {
       bodyEl.textContent = "";
       fillWithRuby(bodyEl, card.text || "");
@@ -4204,6 +4510,11 @@ function bootJiritsuCards() {
       markEl.className =
         "jiritsu-card-mark " +
         (isOk ? "jiritsu-card-mark--ok" : "jiritsu-card-mark--ng");
+      markEl.setAttribute("aria-hidden", state.revealed ? "false" : "true");
+    }
+    if (principleEl) {
+      principleEl.textContent = principleLabel(card);
+      principleEl.hidden = !(state.revealed && principleEl.textContent);
     }
     if (qidBtn) {
       var parts = String(card.qid || "").split("-");
@@ -4216,12 +4527,44 @@ function bootJiritsuCards() {
       prevBtn.disabled = state.index <= 0;
     }
     if (nextBtn) {
-      nextBtn.disabled = state.index >= state.deck.length - 1;
+      nextBtn.classList.add("jiritsu-cards-nav-btn--next");
+      if (!state.revealed) {
+        nextBtn.textContent = "答え";
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.textContent = "次へ";
+        nextBtn.disabled = state.index >= state.deck.length - 1;
+      }
+    }
+    if (deeplBtn) {
+      deeplBtn.disabled = !card;
+      deeplBtn.hidden = !card;
     }
   }
 
+  function openCardInDeepl() {
+    var card = currentCard();
+    if (!card) {
+      return;
+    }
+    var phrase = card.text ? String(card.text).trim() : "";
+    var stem = card.stem ? String(card.stem).trim() : "";
+    var text = phrase;
+    if (stemEnabled() && stem && phrase) {
+      text = stem + "\n" + phrase;
+    } else if (!text && stem) {
+      text = stem;
+    }
+    if (!text) {
+      return;
+    }
+    var url =
+      "https://www.deepl.com/translator#ja/en/" + encodeURIComponent(text);
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
   function revealAnswer() {
-    if (!currentCard()) {
+    if (!currentCard() || state.revealed) {
       return;
     }
     state.revealed = true;
@@ -4241,28 +4584,17 @@ function bootJiritsuCards() {
     renderCard();
   }
 
-  function onCardActivate() {
-    if (state.revealed) {
-      go(1);
+  function onPrimaryAction() {
+    if (!currentCard()) {
       return;
     }
-    revealAnswer();
+    if (!state.revealed) {
+      revealAnswer();
+      return;
+    }
+    go(1);
   }
 
-  if (revealBtn) {
-    revealBtn.addEventListener("click", function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest(".jiritsu-card-qid")) {
-        return;
-      }
-      onCardActivate();
-    });
-    revealBtn.addEventListener("keydown", function (ev) {
-      if (ev.key === " " || ev.key === "Enter") {
-        ev.preventDefault();
-        onCardActivate();
-      }
-    });
-  }
   if (prevBtn) {
     prevBtn.addEventListener("click", function () {
       go(-1);
@@ -4270,7 +4602,14 @@ function bootJiritsuCards() {
   }
   if (nextBtn) {
     nextBtn.addEventListener("click", function () {
-      go(1);
+      onPrimaryAction();
+    });
+  }
+  if (deeplBtn) {
+    deeplBtn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openCardInDeepl();
     });
   }
   if (qbSelect) {
@@ -4285,6 +4624,12 @@ function bootJiritsuCards() {
   if (shuffleToggle) {
     shuffleToggle.addEventListener("change", rebuildDeck);
   }
+  if (stemToggle) {
+    stemToggle.addEventListener("change", function () {
+      saveStemPref();
+      renderCard();
+    });
+  }
 
   document.addEventListener("keydown", function (ev) {
     if (ev.defaultPrevented) {
@@ -4294,18 +4639,24 @@ function bootJiritsuCards() {
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") {
       return;
     }
-    if (ev.target === revealBtn) {
-      return;
-    }
     if (ev.key === "ArrowLeft") {
       go(-1);
     } else if (ev.key === "ArrowRight") {
-      go(1);
+      if (state.revealed) {
+        go(1);
+      } else {
+        revealAnswer();
+      }
     } else if (ev.key === " " || ev.key === "Enter") {
+      if (tag === "BUTTON" || tag === "A") {
+        return;
+      }
       ev.preventDefault();
-      onCardActivate();
+      onPrimaryAction();
     }
   });
+
+  loadStemPref();
 
   loadRubyThen(function () {
     applySiteBrandRuby();

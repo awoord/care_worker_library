@@ -1150,82 +1150,125 @@ body.hikaku-page--jiritsu-kata .jiritsu-examples-section {
         background: #fcf6f6;
 }
 
-/* 言い回しカード（付録と同じ 720px 幅） */
+/* 日本語練習カード — 読みやすさ優先のフラッシュカード */
 body.hikaku-page--jiritsu-cards .page-header,
 body.hikaku-page--jiritsu-cards .hikaku-main {
-        max-width: 720px;
+        max-width: 640px;
 }
 
 body.hikaku-page--jiritsu-cards .hikaku-main {
         overflow: auto;
         -webkit-overflow-scrolling: touch;
-        gap: 12px;
+        gap: 14px;
+        padding-inline: 16px;
         padding-bottom: 28px;
+        box-sizing: border-box;
 }
 
+/* フィルタ：常に1行・コンパクト（select×3 + checkbox×2） */
 .jiritsu-cards-toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px 14px;
-        align-items: flex-end;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr) auto auto;
+        gap: 8px 8px;
+        align-items: end;
+        flex: 0 0 auto;
+        width: 100%;
 }
 
 .jiritsu-cards-field {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 5px;
         min-width: 0;
-        flex: 1 1 140px;
 }
 
 .jiritsu-cards-field-label {
-        font-size: 12px;
+        font-size: 11px;
         color: var(--muted);
         font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
 }
 
 .jiritsu-cards-field select {
         font: inherit;
-        font-size: 14px;
-        padding: 8px 10px;
+        font-size: 13px;
+        padding: 9px 10px;
         border: 1px solid var(--border);
-        border-radius: 8px;
+        border-radius: 10px;
         background: var(--surface);
         color: inherit;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
 }
 
-.jiritsu-cards-shuffle {
-        display: inline-flex;
+.jiritsu-cards-field--shuffle {
+        width: auto;
+        justify-self: stretch;
+}
+
+.jiritsu-cards-shuffle-box {
+        display: flex;
         align-items: center;
-        gap: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        padding: 8px 0;
-        cursor: pointer;
-        user-select: none;
+        justify-content: center;
+        height: 38px;
+        min-width: 38px;
+        padding: 0 10px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        box-sizing: border-box;
 }
 
+.jiritsu-cards-shuffle-box input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        cursor: pointer;
+        accent-color: #1a6b5a;
+}
+
+/* カード本体：文言の長さで伸び縮みしない固定枠（端末・向き別） */
 .jiritsu-card {
-        margin: 56px 0 0;
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        background: var(--surface);
+        --jiritsu-card-h: 300px;
+        --jiritsu-card-chrome: 260px;
+        margin: 6px 0 0;
+        border: 1px solid rgba(30, 40, 60, 0.1);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(20, 30, 50, 0.04), 0 8px 24px rgba(20, 30, 50, 0.05);
         overflow: hidden;
+        width: 100%;
+        min-width: 0;
+        height: min(var(--jiritsu-card-h), calc(100dvh - var(--jiritsu-card-chrome)));
+        min-height: min(var(--jiritsu-card-h), calc(100dvh - var(--jiritsu-card-chrome)));
+        max-height: min(var(--jiritsu-card-h), calc(100dvh - var(--jiritsu-card-chrome)));
+        box-sizing: border-box;
+        flex: 0 0 auto;
+        display: flex;
 }
 
 .jiritsu-card-face {
         display: flex;
         align-items: center;
+        justify-content: center;
         width: 100%;
+        height: 100%;
+        min-height: 0;
         margin: 0;
-        padding: 48px;
+        padding: 22px 24px 20px;
         border: 0;
         background: transparent;
         text-align: left;
-        cursor: pointer;
+        cursor: default;
         font: inherit;
         color: inherit;
         box-sizing: border-box;
+        min-width: 0;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
 }
 
 .jiritsu-card-face:focus-visible {
@@ -1233,26 +1276,49 @@ body.hikaku-page--jiritsu-cards .hikaku-main {
         outline-offset: -2px;
 }
 
-.jiritsu-card-text {
-        margin: 0;
+.jiritsu-card {
+        position: relative;
+}
+
+.jiritsu-card-deepl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 2;
+}
+
+.jiritsu-card-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+        gap: 12px;
         width: 100%;
-        font-size: clamp(1.35rem, 4.8vw, 1.7rem);
-        font-weight: 700;
-        line-height: 1.55;
-        letter-spacing: 0.01em;
+        max-width: 34em;
+        min-width: 0;
+        margin: auto 0;
+}
+
+/* ◯✕ は文言の上・中央。非表示時も高さを確保 */
+.jiritsu-card-mark-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 2.25rem;
 }
 
 .jiritsu-card-mark {
-        display: inline-block;
-        margin-right: 0.3em;
-        font-size: 1.35em;
+        display: block;
+        min-height: 2.25rem;
+        font-size: 2.1rem;
         font-weight: 700;
         line-height: 1;
-        vertical-align: -0.08em;
+        text-align: center;
 }
 
 .jiritsu-card-mark[hidden] {
-        display: none !important;
+        display: block !important;
+        visibility: hidden;
 }
 
 .jiritsu-card-mark--ok {
@@ -1263,21 +1329,85 @@ body.hikaku-page--jiritsu-cards .hikaku-main {
         color: #b42318;
 }
 
+/* 過去問の問い文（原文）。本文より一段小さく */
+.jiritsu-card-stem {
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        font-size: 0.92rem;
+        font-weight: 500;
+        line-height: 1.55;
+        letter-spacing: 0.01em;
+        text-align: left;
+        color: var(--muted, #5c6578);
+        overflow-wrap: anywhere;
+        word-break: break-word;
+}
+
+.jiritsu-card-stem[hidden] {
+        display: none !important;
+}
+
+/* 本文：読みやすい行間・左寄せ */
+.jiritsu-card-text {
+        margin: 0;
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 1.75;
+        letter-spacing: 0.02em;
+        text-align: left;
+        color: #1c2434;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+}
+
+.jiritsu-card-body {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+}
+
+.jiritsu-card-meta {
+        display: flex;
+        justify-content: flex-end;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0.5em 0.65em;
+        margin-top: 1.35rem;
+        min-height: 1.45em;
+        width: 100%;
+}
+
+.jiritsu-card-principle {
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.35;
+        color: #4a5568;
+        text-align: right;
+}
+
+.jiritsu-card-principle[hidden] {
+        display: none !important;
+}
+
 .jiritsu-card-qid {
-        margin: 0 0 0 0.35em;
+        margin: 0;
         padding: 0;
         border: 0;
         background: transparent;
-        font-size: 11px;
-        font-weight: 500;
-        line-height: 1;
-        vertical-align: baseline;
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.35;
         color: var(--muted, #8a93a6);
         cursor: pointer;
+        white-space: nowrap;
 }
 
 .jiritsu-card-qid[hidden] {
-        /* .hikaku-qid { display:inline } が [hidden] を潰すため */
         display: none !important;
 }
 
@@ -1287,15 +1417,25 @@ body.hikaku-page--jiritsu-cards .hikaku-main {
         text-decoration: underline;
 }
 
+.jiritsu-cards-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 0 0 auto;
+        margin-top: auto;
+        padding-top: 4px;
+}
+
 .jiritsu-cards-progress {
-        margin: 10px 0 0;
+        margin: 0;
         font-size: 13px;
         color: var(--muted);
         text-align: center;
+        line-height: 1.3;
 }
 
 .jiritsu-cards-empty {
-        margin: 24px 0 0;
+        margin: 0;
         text-align: center;
         color: var(--muted);
         font-size: 14px;
@@ -1304,8 +1444,6 @@ body.hikaku-page--jiritsu-cards .hikaku-main {
 .jiritsu-cards-nav {
         display: flex;
         gap: 10px;
-        margin-top: auto;
-        padding-top: 4px;
 }
 
 .jiritsu-cards-nav-btn {
@@ -1313,9 +1451,9 @@ body.hikaku-page--jiritsu-cards .hikaku-main {
         font: inherit;
         font-size: 15px;
         font-weight: 700;
-        padding: 12px 14px;
+        padding: 13px 14px;
         border: 1px solid var(--border);
-        border-radius: 10px;
+        border-radius: 12px;
         background: var(--surface);
         color: inherit;
         cursor: pointer;
@@ -1343,9 +1481,118 @@ body.hikaku-page--jiritsu-cards .hikaku-main {
         outline-offset: 2px;
 }
 
+/* タブレット縦：やや高めの固定枠 */
+@media (min-width: 600px) and (max-width: 1024px) and (orientation: portrait) {
+        .jiritsu-card {
+                --jiritsu-card-h: 400px;
+                --jiritsu-card-chrome: 280px;
+        }
+}
+
+/* タブレット横：縦が短いので抑える（iPad landscape など） */
+@media (min-width: 600px) and (max-width: 1366px) and (orientation: landscape) and (max-height: 960px) {
+        .jiritsu-card {
+                --jiritsu-card-h: 260px;
+                --jiritsu-card-chrome: 210px;
+        }
+}
+
+/* PC：落ち着いた固定枠 */
+@media (min-width: 1025px) and (min-height: 720px) {
+        .jiritsu-card {
+                --jiritsu-card-h: 360px;
+                --jiritsu-card-chrome: 300px;
+        }
+}
+
 @media (max-width: 520px) {
-        .jiritsu-cards-field {
-                flex: 1 1 calc(50% - 8px);
+        body.hikaku-page--jiritsu-cards .hikaku-main {
+                padding-inline: 12px;
+                gap: 12px;
+                padding-bottom: 20px;
+        }
+
+        .jiritsu-cards-toolbar {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.95fr) auto auto;
+                gap: 6px;
+        }
+
+        .jiritsu-cards-field-label {
+                font-size: 10px;
+        }
+
+        .jiritsu-cards-field select {
+                font-size: 12px;
+                padding: 8px 7px;
+                border-radius: 8px;
+        }
+
+        .jiritsu-cards-shuffle-box {
+                height: 36px;
+                min-width: 36px;
+                padding: 0 8px;
+                border-radius: 8px;
+        }
+
+        .jiritsu-card {
+                --jiritsu-card-h: 280px;
+                --jiritsu-card-chrome: 250px;
+                border-radius: 14px;
+                margin-top: 2px;
+        }
+
+        .jiritsu-card-face {
+                padding: 18px 18px 16px;
+        }
+
+        .jiritsu-card-stack {
+                gap: 10px;
+        }
+
+        .jiritsu-card-mark-row {
+                min-height: 2rem;
+        }
+
+        .jiritsu-card-mark {
+                min-height: 2rem;
+                font-size: 1.9rem;
+        }
+
+        .jiritsu-card-principle,
+        .jiritsu-card-qid {
+                font-size: 0.95rem;
+        }
+
+        .jiritsu-card-meta {
+                margin-top: 1.1rem;
+        }
+
+        .jiritsu-card-text {
+                font-size: 1.5rem;
+                line-height: 1.7;
+                font-weight: 600;
+        }
+
+        .jiritsu-cards-nav-btn {
+                padding: 12px;
+                font-size: 14px;
+                border-radius: 10px;
+        }
+}
+
+/* 横向き・縦が狭い画面は最後に上書き（スマホ横・低高さタブレット） */
+@media (orientation: landscape) and (max-height: 500px), (max-height: 560px) {
+        .jiritsu-card {
+                --jiritsu-card-h: 200px;
+                --jiritsu-card-chrome: 190px;
+        }
+
+        .jiritsu-card-face {
+                padding: 14px 16px 12px;
+        }
+
+        .jiritsu-card-stack {
+                gap: 8px;
         }
 }
 

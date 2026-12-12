@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""テーマ・参考テーマ・付録・カコモン・バンクを公開する。
+"""テーマ・参考テーマ・付録・苦手攻略を公開する。
 
 - 入力: work/theme_extract/（重要テーマ）、work/part_extract/{A,B,C}/（各パート／バンク）、work/reference_extract/（参考テーマ）、work/appendix_extract/（付録）
 - ファイル名（拡張子除く）→ ページ見出し
 - 本文の 【回-番号｜…】 → questions.json から問題を抽出
 - 表示は kakomon と同じカード形式（style / ルビ / 正誤UI）
-- カコモン・バンク: 全科目を指導順で1ページにまとめる（/kaigo/kakomon/bank/）
+- 苦手攻略: 全科目を指導順で1ページにまとめる（/kaigo/kakomon/bank/）
 
 使い方:
   python3 work/deploy_themes.py           # 全サイト生成＋FTP
@@ -93,8 +93,8 @@ PART_SITES = [
     },
 ]
 
-# カコモン・バンク（全科目1ページ）。指導用の科目順。
-BANK_LABEL = "カコモン・バンク"
+# 苦手攻略（全科目1ページ）。指導用の科目順。
+BANK_LABEL = "苦手攻略"
 BANK_GROUP_ORDER = [
     # 介護
     "生活支援技術",
@@ -154,7 +154,7 @@ RECENT_SESSION_MAX = 38
 ILLUST_THEME_TITLE = "イラスト問題"
 # 正答なし・複数正答の不適切問題を questions.json から自動生成するテーマ名
 INAPPROPRIATE_THEME_TITLE = "不適切問題"
-# カコモン・バンクでも全件・ファイル順で出す例外テーマ（通常のバンクは直近5年＋もっと見る）
+# 苦手攻略でも全件・ファイル順で出す例外テーマ（通常のバンクは直近5年＋もっと見る）
 SHOW_ALL_IN_ORDER_TITLES = frozenset(
     {
         "過去問の再利用",
@@ -164,11 +164,9 @@ SHOW_ALL_IN_ORDER_TITLES = frozenset(
         "優先して理解する問題",
         "利用者主体・自立支援（原則）",
         # 原則カテゴリー: 直近5年以外も全部表示（もっと見るなし）
-        "利用者主体・自立支援の原則",
-        "家族対応の原則",
-        "職業倫理の前提",
+        "利用者主体の原則",
+        "自立支援の原則",
         "チームアプローチの原則",
-        "人の見方の原則",
         "コンプライアンスの原則",
         "コミュニケーションの原則",
         # 付録: 選択肢の分類（3問ずつ・全部表示）
@@ -176,6 +174,11 @@ SHOW_ALL_IN_ORDER_TITLES = frozenset(
         "選択肢の分類（定義説明）",
         "選択肢の分類（全部適切に見える）",
         "選択肢の分類（1適切・他不適切）",
+        "選択肢の分類（存在しない定義）",
+        "選択肢の分類（優先順位）",
+        # 付録: 日本語練習
+        "日本語練習（単文）",
+        "日本語練習（複文）",
     }
 )
 # 旧「テキスト問題」「テキストピックアップ」と同じ公開URLを維持する
@@ -183,10 +186,14 @@ THEME_SLUG_OVERRIDES = {
     "テキスト": "b146eeffd742",
     "優先して理解する問題": "6086c77f15e0",
     # 旧「利用者本位・自立支援」／「（原則）」からの改名でも URL を維持
-    "利用者主体・自立支援の原則": "510101d9c4a3",
+    "利用者主体の原則": "510101d9c4a3",
     "利用者主体・自立支援（場面）": "6a8611151bc5",
+    # 旧「例外ワード（控える・避ける）」からの改名でも URL を維持
+    "例外問題": "3776ab3a3cb9",
 }
-TEXT_LEAD_THEME_TITLE = "優先して理解する問題"
+# テキストページ先頭に出すカテゴリ（この順）。空ならリードなし。
+TEXT_LEAD_THEME_TITLES: list[str] = []
+TEXT_LEAD_THEME_TITLE = "優先して理解する問題"  # 後方互換（未使用可）
 TEXT_THEME_TITLE = "テキスト"
 
 # 一覧の親グループ（見出し）→ 子テーマ（.txt の stem）。
@@ -197,12 +204,21 @@ TEXT_THEME_TITLE = "テキスト"
 # 同数は全問数の多い順。それも同じなら前の並び。
 THEME_GROUPS: list[tuple[str, list[str]]] = [
     (
+        "日本語練習",
+        [
+            "日本語練習（単文）",
+            "日本語練習（複文）",
+        ],
+    ),
+    (
         "選択肢の分類",
         [
             "選択肢の分類（語列挙）",
             "選択肢の分類（定義説明）",
             "選択肢の分類（全部適切に見える）",
             "選択肢の分類（1適切・他不適切）",
+            "選択肢の分類（存在しない定義）",
+            "選択肢の分類（優先順位）",
         ],
     ),
     (
@@ -318,11 +334,9 @@ THEME_GROUPS: list[tuple[str, list[str]]] = [
     (
         "原則",
         [
-            "利用者主体・自立支援の原則",
-            "家族対応の原則",
-            "職業倫理の前提",
+            "利用者主体の原則",
+            "自立支援の原則",
             "チームアプローチの原則",
-            "人の見方の原則",
             "コンプライアンスの原則",
             "コミュニケーションの原則",
         ],
@@ -452,7 +466,7 @@ THEME_GROUPS: list[tuple[str, list[str]]] = [
 
 RE_QID = re.compile(r"【\s*(\d+)\s*-\s*(\d+)")
 RE_GROUP_CHILD_PAREN = re.compile(
-    r"^(?:介護保険|障害者総合支援法|人体のしくみ|生活支援技術|医療的ケア|人間の尊厳と自立|介護の基本|社会の理解|人間関係とコミュニケーション|コミュニケーション技術|発達と老化の理解|認知症の理解|障害の理解|こころとからだのしくみ|法律|福祉の関連人物|利用者主体・自立支援|利用者本位・自立支援|コミュニケーション|介護過程|NGワード|ラッキーワード|選択肢の分類)（(.+)）$"
+    r"^(?:介護保険|障害者総合支援法|人体のしくみ|生活支援技術|医療的ケア|人間の尊厳と自立|介護の基本|社会の理解|人間関係とコミュニケーション|コミュニケーション技術|発達と老化の理解|認知症の理解|障害の理解|こころとからだのしくみ|法律|福祉の関連人物|利用者主体・自立支援|利用者本位・自立支援|コミュニケーション|介護過程|NGワード|ラッキーワード|選択肢の分類|日本語練習)（(.+)）$"
 )
 
 # theme_extract の .txt はすべて公開対象（作業用ファイルもファイル名で判別して落とさない）
@@ -604,7 +618,17 @@ def prepare_html(content: str, version: str) -> str:
         content,
     )
     content = re.sub(
+        r'(href="/kaigo/kakomon/(?:style|themes)\.css)(?:\?v=[^"]*)?"',
+        rf'\1?v={version}"',
+        content,
+    )
+    content = re.sub(
         r'(src="app\.js)(?:\?v=[^"]*)?"',
+        rf'\1?v={version}"',
+        content,
+    )
+    content = re.sub(
+        r'(src="/kaigo/kakomon/app\.js)(?:\?v=[^"]*)?"',
         rf'\1?v={version}"',
         content,
     )
@@ -860,13 +884,13 @@ def load_questions_by_id() -> dict[str, dict]:
 
 
 def ensure_bank_html() -> None:
-    """カコモン・バンク用 HTML が無いときだけ雛形をコピーする（手編集を壊さない）。"""
+    """苦手攻略用 HTML が無いときだけ雛形をコピーする（手編集を壊さない）。"""
     BANK_DIR.mkdir(parents=True, exist_ok=True)
     for name in ("index.html", "view.html"):
         dest = BANK_DIR / name
         if dest.is_file():
             continue
-        raise FileNotFoundError(f"カコモン・バンク HTML がありません: {dest}")
+        raise FileNotFoundError(f"苦手攻略 HTML がありません: {dest}")
 
 
 def sync_shared_assets(site_dir: Path) -> None:
@@ -912,7 +936,7 @@ def build_site(
     group_order: list[str] | None = None,
     ungrouped_order: list[str] | None = None,
     letter_map: dict[str, str] | None = None,
-    # True: 全件表示（もっと見るなし）。カコモン・バンク以外は基本 True。
+    # True: 全件表示（もっと見るなし）。苦手攻略以外は基本 True。
     show_all_questions: bool = False,
 ) -> list[dict]:
     sync_shared_assets(site_dir)
@@ -973,7 +997,7 @@ def build_site(
         if title == "テキスト":
             questions = sort_text_theme_questions_by_qb(questions)
 
-        # カコモン・バンク以外は全件表示。バンクのみ直近5年＋「あと5年分見る」。
+        # 苦手攻略以外は全件表示。バンクのみ直近5年＋「あと5年分見る」。
         show_all = show_all_questions or title in SHOW_ALL_IN_ORDER_TITLES
         if show_all:
             recent_count = len(questions)
@@ -1007,6 +1031,9 @@ def build_site(
             json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
+        href = f"view.html?t={slug}"
+        if title == TEXT_THEME_TITLE and site_dir == THEMES_DIR:
+            href = "/kaigo/text/"
         themes.append(
             {
                 "title": title,
@@ -1017,7 +1044,7 @@ def build_site(
                 "olderCount": older_count,
                 "displayCount": display_count,
                 "missingCount": len(missing),
-                "href": f"view.html?t={slug}",
+                "href": href,
                 **({"cardLow": True} if card_low else {}),
             }
         )
@@ -1032,21 +1059,31 @@ def build_site(
             msg += f"（欠番 {len(missing)}: {', '.join(missing[:8])}{'…' if len(missing) > 8 else ''}）"
         print(msg)
 
-    # テキストページ先頭に出す「優先して理解する問題」へのリンク情報
+    # テキストページ先頭に出すリードカテゴリ（優先して理解／日本語を読む練習 等）
     by_title = {theme["title"]: theme for theme in themes}
-    if TEXT_THEME_TITLE in by_title and TEXT_LEAD_THEME_TITLE in by_title:
+    if TEXT_THEME_TITLE in by_title:
         text_meta = by_title[TEXT_THEME_TITLE]
-        lead_meta = by_title[TEXT_LEAD_THEME_TITLE]
         text_path = data_dir / f"{text_meta['slug']}.json"
         text_payload = json.loads(text_path.read_text(encoding="utf-8"))
-        text_payload["leadTheme"] = {
-            "title": lead_meta["title"],
-            "label": lead_meta.get("label") or lead_meta["title"],
-            "slug": lead_meta["slug"],
-            "count": lead_meta["count"],
-            "displayCount": lead_meta["displayCount"],
-            "href": lead_meta["href"],
-        }
+        lead_themes = []
+        for lead_title in TEXT_LEAD_THEME_TITLES:
+            lead_meta = by_title.get(lead_title)
+            if not lead_meta:
+                continue
+            lead_themes.append(
+                {
+                    "title": lead_meta["title"],
+                    "label": lead_meta.get("label") or lead_meta["title"],
+                    "slug": lead_meta["slug"],
+                    "count": lead_meta["count"],
+                    "displayCount": lead_meta["displayCount"],
+                    "href": lead_meta["href"],
+                }
+            )
+        if lead_themes:
+            text_payload["leadThemes"] = lead_themes
+            # 旧クライアント向けに先頭を leadTheme にも残す
+            text_payload["leadTheme"] = lead_themes[0]
         text_path.write_text(
             json.dumps(text_payload, ensure_ascii=False, separators=(",", ":")) + "\n",
             encoding="utf-8",
@@ -1379,10 +1416,18 @@ def upload_hikaku_only() -> None:
             ftps.storbinary(f"STOR {json_name}", f)
         print(f"[比較表] アップロード完了: data/{json_name}")
 
-    # 付録の導線（言い回しカード削除後の app.js など）
+    # 付録導線用に app.js 等を同期＋フラッシュカードを公開
     sync_shared_assets(APPENDIX_DIR)
     ensure_remote_dir(ftps, REMOTE_APPENDIX_DIR)
-    for name in ("app.js", "themes.css", "style.css", "ruby.json", "index.html"):
+    appendix_names = (
+        "app.js",
+        "themes.css",
+        "style.css",
+        "ruby.json",
+        "index.html",
+        "hikaku-jiritsu-cards.html",
+    )
+    for name in appendix_names:
         local_path = APPENDIX_DIR / name
         if not local_path.is_file():
             raise FileNotFoundError(f"不足: {local_path}")
@@ -1393,16 +1438,13 @@ def upload_hikaku_only() -> None:
             with local_path.open("rb") as f:
                 ftps.storbinary(f"STOR {name}", f)
         print(f"[付録] アップロード完了: {name}")
-    for stale_name in ("hikaku-jiritsu-cards.html", "hikaku-jiritsu-cards.json"):
-        try:
-            if stale_name.endswith(".json"):
-                ensure_remote_dir(ftps, f"{REMOTE_APPENDIX_DIR}/data")
-            else:
-                ensure_remote_dir(ftps, REMOTE_APPENDIX_DIR)
-            ftps.delete(stale_name)
-            print(f"[付録] リモート削除: {stale_name}")
-        except Exception as err:
-            print(f"[付録] リモート削除スキップ {stale_name}: {err}")
+    ensure_remote_dir(ftps, f"{REMOTE_APPENDIX_DIR}/data")
+    cards_json = APPENDIX_DIR / "data" / "hikaku-jiritsu-cards.json"
+    if not cards_json.is_file():
+        raise FileNotFoundError(f"不足: {cards_json}")
+    with cards_json.open("rb") as f:
+        ftps.storbinary("STOR hikaku-jiritsu-cards.json", f)
+    print("[付録] アップロード完了: data/hikaku-jiritsu-cards.json")
 
     ftps.quit()
     print(
@@ -1428,6 +1470,9 @@ def upload_hikaku_only() -> None:
     )
     print(
         f"[ICF攻略] 公開URL: {PUBLIC_THEMES_URL}hikaku-icf.html?_cb={version}"
+    )
+    print(
+        f"[フラッシュカード] 公開URL: {PUBLIC_APPENDIX_URL}hikaku-jiritsu-cards.html?_cb={version}"
     )
 
 
@@ -1460,6 +1505,8 @@ def build_appendix_site() -> None:
         site_label="付録",
         show_all_questions=True,
     )
+    # data/*.json を消したあと、フラッシュカード JSON を付け直す
+    build_jiritsu_hikaku()
 
 
 def _open_ftps() -> FTP_TLS:
@@ -1504,6 +1551,16 @@ def upload_appendix_site(*, version: str | None = None) -> str:
             version=version,
             label="付録",
         )
+        # DEPLOY_STATIC 外の付録専用 HTML
+        ensure_remote_dir(ftps, REMOTE_APPENDIX_DIR)
+        for extra_name in ("hikaku-jiritsu-cards.html", "type.html"):
+            extra_html = APPENDIX_DIR / extra_name
+            if not extra_html.is_file():
+                continue
+            content = prepare_html(extra_html.read_text(encoding="utf-8"), version)
+            ftps.storbinary(f"STOR {extra_name}", io.BytesIO(content.encode("utf-8")))
+            print(f"[付録] アップロード完了: {extra_name}")
+            print(f"[付録] 公開URL: {PUBLIC_APPENDIX_URL}{extra_name}?_cb={version}")
     finally:
         ftps.quit()
     return version

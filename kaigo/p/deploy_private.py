@@ -42,11 +42,14 @@ STUDENTS: dict[str, dict] = {
         "token": "NrtaCnSFK08mJF-SnlCWBmmr",
         "seed_dates": ["2026-09-15"],
         "db_cols": "I/J（覚えた / 学習日）",
+        # 1日あたりの見た語数で⭐️（test/ の値は上書きする）
+        "seen_goal": 50,
     },
     "JF": {
         "token": "AHB6rudP29TOi4p6AWDyROZQ",
         "seed_dates": [],
         "db_cols": "K/L（覚えた（JF） / 学習日（JF））",
+        "seen_goal": 30,
     },
 }
 
@@ -89,8 +92,14 @@ def prepare_index_html(content: str, version: str) -> str:
     return content
 
 
-def prepare_app_js(content: str, student_code: str, seed_dates: list[str]) -> str:
-    """生徒コードとシード日付を注入する。"""
+def prepare_app_js(
+    content: str,
+    student_code: str,
+    seed_dates: list[str],
+    *,
+    seen_goal: int,
+) -> str:
+    """生徒コード・シード日付・1日の見た語数目標を注入する。"""
     content, n1 = re.subn(
         r'var PRIVATE_STUDENT_CODE = "[^"]*";',
         f'var PRIVATE_STUDENT_CODE = "{student_code}";',
@@ -109,10 +118,25 @@ def prepare_app_js(content: str, student_code: str, seed_dates: list[str]) -> st
     )
     if n2 != 1:
         raise RuntimeError("PRIVATE_SEEDED_ACHIEVED_DATES の差し替えに失敗しました")
+
+    content, n3 = re.subn(
+        r"var FLASH_TODAY_SEEN_GOAL = \d+;",
+        f"var FLASH_TODAY_SEEN_GOAL = {int(seen_goal)};",
+        content,
+        count=1,
+    )
+    if n3 != 1:
+        raise RuntimeError("FLASH_TODAY_SEEN_GOAL の差し替えに失敗しました")
     return content
 
 
-def sync_from_test(student_code: str, token: str, seed_dates: list[str]) -> Path:
+def sync_from_test(
+    student_code: str,
+    token: str,
+    seed_dates: list[str],
+    *,
+    seen_goal: int,
+) -> Path:
     """test/ の3ファイルを秘密フォルダへコピーし、生徒設定を注入。"""
     site_dir = P_DIR / token
     site_dir.mkdir(parents=True, exist_ok=True)
@@ -128,7 +152,12 @@ def sync_from_test(student_code: str, token: str, seed_dates: list[str]) -> Path
 
     app_path = site_dir / "app.js"
     app_path.write_text(
-        prepare_app_js(app_path.read_text(encoding="utf-8"), student_code, seed_dates),
+        prepare_app_js(
+            app_path.read_text(encoding="utf-8"),
+            student_code,
+            seed_dates,
+            seen_goal=seen_goal,
+        ),
         encoding="utf-8",
     )
     return site_dir
@@ -176,7 +205,13 @@ def write_url_txt() -> None:
 def upload_student(ftps: FTP_TLS, student_code: str, version: str) -> str:
     conf = STUDENTS[student_code]
     token = conf["token"]
-    site_dir = sync_from_test(student_code, token, list(conf["seed_dates"]))
+    seen_goal = int(conf.get("seen_goal", 30))
+    site_dir = sync_from_test(
+        student_code,
+        token,
+        list(conf["seed_dates"]),
+        seen_goal=seen_goal,
+    )
     remote_dir = f"{REMOTE_BASE_DIR}/kaigo/p/{token}"
     public_url = f"https://nihongo.site/kaigo/p/{token}/"
 

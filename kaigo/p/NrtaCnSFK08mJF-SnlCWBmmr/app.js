@@ -1,6 +1,6 @@
 var GAS_BASE_URL = "https://script.google.com/macros/s/AKfycby1hG96pflujpC2yLpK-RhslOoZXgkr_LGBj-IdEG6hnIrcZjp3HUjN4LIp53WJ0S5ceA/exec";
 var FLASH_SESSION_SIZE = 5;
-var FLASH_TODAY_SEEN_GOAL = 30;
+var FLASH_TODAY_SEEN_GOAL = 50;
 var FLASH_EXIT_KNOWN_MS = 780;
 var FLASH_EXIT_SKIP_MS = 780;
 var FLASH_EXIT_GAP_MS = 50;

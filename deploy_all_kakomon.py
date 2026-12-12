@@ -2,7 +2,7 @@
 """介護福祉士過去問まわりを一括デプロイする。
 
 対象:
-  1. kaigo/kakomon/（番号検索・年度タイプ・用語）
+  1. kaigo/kakomon/（番号検索・過去問・用語）
   2. themes / reference / appendix / bank
 
 使い方:

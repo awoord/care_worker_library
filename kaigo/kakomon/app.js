@@ -1772,6 +1772,33 @@ function applyExplainAllToAllCards() {
   }
 }
 
+function buildQuestionDeeplText(q) {
+  var lines = [];
+  var body = Array.isArray(q.body) ? q.body.join("\n") : String(q.body || "");
+  body = String(body || "").trim();
+  if (body) {
+    lines.push(body);
+  }
+  var choices = q.choices || [];
+  for (var i = 0; i < choices.length; i++) {
+    var c = choices[i];
+    var n = c && c.n != null ? c.n : i + 1;
+    var t = c && c.text != null ? String(c.text) : "";
+    lines.push(n + " " + t);
+  }
+  return lines.join("\n");
+}
+
+function openQuestionInDeepl(q) {
+  var text = buildQuestionDeeplText(q);
+  if (!text) {
+    return;
+  }
+  var url =
+    "https://www.deepl.com/translator#ja/en/" + encodeURIComponent(text);
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
 function wireAnswerCheck(card, q, trial) {
   card.classList.add("is-quiz-trial");
   card.__answerTrial = trial;
@@ -1803,6 +1830,22 @@ function wireAnswerCheck(card, q, trial) {
       metaRow.insertBefore(revealAll, qbBadge);
     } else {
       metaRow.appendChild(revealAll);
+    }
+    var enBtn = document.createElement("button");
+    enBtn.type = "button";
+    enBtn.className = "quiz-deepl-en";
+    enBtn.textContent = "英";
+    enBtn.setAttribute("aria-label", "この問題をDeepLで英訳する");
+    enBtn.title = "DeepLで英訳（問題文＋選択肢）";
+    enBtn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openQuestionInDeepl(q);
+    });
+    if (revealAll.nextSibling) {
+      metaRow.insertBefore(enBtn, revealAll.nextSibling);
+    } else {
+      metaRow.appendChild(enBtn);
     }
   }
 
@@ -1895,9 +1938,15 @@ function buildQuestionCard(q) {
   var metaRow = document.createElement("div");
   metaRow.className = "meta-row";
 
-  var idBadge = document.createElement("span");
-  idBadge.className = "badge badge-id";
-  idBadge.textContent = q.round + "-" + q.number;
+  var idBadge = document.createElement("button");
+  idBadge.type = "button";
+  idBadge.className = "badge badge-id badge-id-focus";
+  idBadge.textContent = "【" + q.round + "-" + q.number + "】";
+  idBadge.title = "タップでこの問題だけ表示（もう一度で解除）";
+  idBadge.setAttribute(
+    "aria-label",
+    "【" + q.round + "-" + q.number + "】だけ表示／解除"
+  );
   metaRow.appendChild(idBadge);
 
   var qbPrintNum = officialToQbPrintNumber(q.round, q.number);
@@ -2972,7 +3021,7 @@ function applyTitleRuby() {
   var brand = document.querySelector(".site-brand");
   if (brand) {
     var label = "介護福祉士国家試験対策";
-    var href = "/kaigo/kakomon/themes/view.html?t=b146eeffd742";
+    var href = "/kaigo/text/";
     if (brand.tagName !== "A") {
       var link = document.createElement("a");
       link.className = brand.className;
@@ -3448,12 +3497,112 @@ function wireExplainAllToggle() {
   });
 }
 
+/* 番号【回-番号】タップで1問フォーカス（再タップ／Escで解除） */
+var focusOneWired = false;
+
+function clearFocusOneCard() {
+  var list = document.getElementById("questionList");
+  if (list) {
+    list.classList.remove("is-focus-active");
+    list.style.paddingTop = "";
+  }
+  var focused = document.querySelectorAll(".question-card.is-focus");
+  for (var i = 0; i < focused.length; i++) {
+    focused[i].classList.remove("is-focus");
+  }
+  var btns = document.querySelectorAll(".badge-id-focus[aria-pressed='true']");
+  for (var b = 0; b < btns.length; b++) {
+    btns[b].setAttribute("aria-pressed", "false");
+  }
+}
+
+function focusOneCard(card) {
+  if (!card) {
+    return;
+  }
+  var list = document.getElementById("questionList");
+  if (!list || !list.contains(card)) {
+    return;
+  }
+  var prev = list.querySelectorAll(".question-card.is-focus");
+  for (var i = 0; i < prev.length; i++) {
+    prev[i].classList.remove("is-focus");
+  }
+  var oldBtns = list.querySelectorAll(".badge-id-focus[aria-pressed='true']");
+  for (var j = 0; j < oldBtns.length; j++) {
+    oldBtns[j].setAttribute("aria-pressed", "false");
+  }
+  list.style.paddingTop = "";
+  card.classList.add("is-focus");
+  list.classList.add("is-focus-active");
+  var btn = card.querySelector(".badge-id-focus");
+  if (btn) {
+    btn.setAttribute("aria-pressed", "true");
+  }
+}
+
+function toggleFocusOneCard(card) {
+  var list = document.getElementById("questionList");
+  if (
+    card &&
+    list &&
+    card.classList.contains("is-focus") &&
+    list.classList.contains("is-focus-active")
+  ) {
+    clearFocusOneCard();
+    return;
+  }
+  focusOneCard(card);
+}
+
+function wireFocusOneToggle() {
+  if (focusOneWired) {
+    return;
+  }
+  focusOneWired = true;
+  var stale = document.getElementById("focusOneToggle");
+  if (stale && stale.parentNode) {
+    stale.parentNode.removeChild(stale);
+  }
+  document.addEventListener(
+    "click",
+    function (ev) {
+      var btn =
+        ev.target && ev.target.closest
+          ? ev.target.closest(".badge-id-focus")
+          : null;
+      if (!btn) {
+        return;
+      }
+      var card = btn.closest(".question-card");
+      var list = document.getElementById("questionList");
+      if (!card || !list || !list.contains(card)) {
+        return;
+      }
+      ev.preventDefault();
+      toggleFocusOneCard(card);
+    },
+    false
+  );
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape" || ev.defaultPrevented) {
+      return;
+    }
+    var list = document.getElementById("questionList");
+    if (list && list.classList.contains("is-focus-active")) {
+      clearFocusOneCard();
+      ev.preventDefault();
+    }
+  });
+}
+
 function wireHeaderChrome() {
   ensureHeaderToolRow();
   ensureExamCountdown();
   wireAnswerShowToggle();
   wireExplainAllToggle();
   wireRubyToggle();
+  wireFocusOneToggle();
   wireQuickNavLinks();
   wireThemesNavLink();
 }

@@ -4,39 +4,39 @@
   "groups": [
     {
       "title": "原則",
-      "count": 41,
-      "displayCount": 41,
+      "count": 40,
+      "displayCount": 40,
       "themes": [
         {
-          "title": "利用者主体・自立支援の原則",
-          "label": "利用者主体・自立支援の原則",
+          "title": "利用者主体の原則",
+          "label": "利用者主体の原則",
           "slug": "510101d9c4a3",
-          "count": 16,
-          "recentCount": 16,
+          "count": 10,
+          "recentCount": 10,
           "olderCount": 0,
-          "displayCount": 16,
+          "displayCount": 10,
           "missingCount": 0,
           "href": "view.html?t=510101d9c4a3"
         },
         {
-          "title": "家族対応の原則",
-          "label": "家族対応の原則",
-          "slug": "2207d7a48193",
-          "count": 7,
-          "recentCount": 7,
+          "title": "自立支援の原則",
+          "label": "自立支援の原則",
+          "slug": "0d3e0f7d163d",
+          "count": 8,
+          "recentCount": 8,
           "olderCount": 0,
-          "displayCount": 7,
+          "displayCount": 8,
           "missingCount": 0,
-          "href": "view.html?t=2207d7a48193"
+          "href": "view.html?t=0d3e0f7d163d"
         },
         {
           "title": "チームアプローチの原則",
           "label": "チームアプローチの原則",
           "slug": "ecc89e1a7c03",
-          "count": 4,
-          "recentCount": 4,
+          "count": 5,
+          "recentCount": 5,
           "olderCount": 0,
-          "displayCount": 4,
+          "displayCount": 5,
           "missingCount": 0,
           "href": "view.html?t=ecc89e1a7c03"
         },
@@ -44,10 +44,10 @@
           "title": "コンプライアンスの原則",
           "label": "コンプライアンスの原則",
           "slug": "6364c0063375",
-          "count": 5,
-          "recentCount": 5,
+          "count": 6,
+          "recentCount": 6,
           "olderCount": 0,
-          "displayCount": 5,
+          "displayCount": 6,
           "missingCount": 0,
           "href": "view.html?t=6364c0063375"
         },
@@ -55,10 +55,10 @@
           "title": "コミュニケーションの原則",
           "label": "コミュニケーションの原則",
           "slug": "d8566ced8a5d",
-          "count": 9,
-          "recentCount": 9,
+          "count": 11,
+          "recentCount": 11,
           "olderCount": 0,
-          "displayCount": 9,
+          "displayCount": 11,
           "missingCount": 0,
           "href": "view.html?t=d8566ced8a5d"
         }
@@ -159,7 +159,7 @@
       "olderCount": 0,
       "displayCount": 393,
       "missingCount": 0,
-      "href": "view.html?t=b146eeffd742"
+      "href": "/kaigo/text/"
     },
     {
       "title": "事例問題",
@@ -189,10 +189,10 @@
       "title": "コミュニケーションの原則",
       "label": "コミュニケーションの原則",
       "slug": "d8566ced8a5d",
-      "count": 9,
-      "recentCount": 9,
+      "count": 11,
+      "recentCount": 11,
       "olderCount": 0,
-      "displayCount": 9,
+      "displayCount": 11,
       "missingCount": 0,
       "href": "view.html?t=d8566ced8a5d"
     },
@@ -200,10 +200,10 @@
       "title": "コンプライアンスの原則",
       "label": "コンプライアンスの原則",
       "slug": "6364c0063375",
-      "count": 5,
-      "recentCount": 5,
+      "count": 6,
+      "recentCount": 6,
       "olderCount": 0,
-      "displayCount": 5,
+      "displayCount": 6,
       "missingCount": 0,
       "href": "view.html?t=6364c0063375"
     },
@@ -211,10 +211,10 @@
       "title": "チームアプローチの原則",
       "label": "チームアプローチの原則",
       "slug": "ecc89e1a7c03",
-      "count": 4,
-      "recentCount": 4,
+      "count": 5,
+      "recentCount": 5,
       "olderCount": 0,
-      "displayCount": 4,
+      "displayCount": 5,
       "missingCount": 0,
       "href": "view.html?t=ecc89e1a7c03"
     },
@@ -227,7 +227,7 @@
       "olderCount": 0,
       "displayCount": 393,
       "missingCount": 0,
-      "href": "view.html?t=b146eeffd742"
+      "href": "/kaigo/text/"
     },
     {
       "title": "事例問題",
@@ -252,26 +252,15 @@
       "href": "view.html?t=6086c77f15e0"
     },
     {
-      "title": "利用者主体・自立支援の原則",
-      "label": "利用者主体・自立支援の原則",
+      "title": "利用者主体の原則",
+      "label": "利用者主体の原則",
       "slug": "510101d9c4a3",
-      "count": 16,
-      "recentCount": 16,
+      "count": 10,
+      "recentCount": 10,
       "olderCount": 0,
-      "displayCount": 16,
+      "displayCount": 10,
       "missingCount": 0,
       "href": "view.html?t=510101d9c4a3"
-    },
-    {
-      "title": "家族対応の原則",
-      "label": "家族対応の原則",
-      "slug": "2207d7a48193",
-      "count": 7,
-      "recentCount": 7,
-      "olderCount": 0,
-      "displayCount": 7,
-      "missingCount": 0,
-      "href": "view.html?t=2207d7a48193"
     },
     {
       "title": "法律（成年後見制度）",
@@ -349,6 +338,17 @@
       "displayCount": 8,
       "missingCount": 0,
       "href": "view.html?t=ea8540263de7"
+    },
+    {
+      "title": "自立支援の原則",
+      "label": "自立支援の原則",
+      "slug": "0d3e0f7d163d",
+      "count": 8,
+      "recentCount": 8,
+      "olderCount": 0,
+      "displayCount": 8,
+      "missingCount": 0,
+      "href": "view.html?t=0d3e0f7d163d"
     }
   ]
 }

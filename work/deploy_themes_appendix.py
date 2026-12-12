@@ -37,7 +37,7 @@ def main() -> int:
         print("=== テーマ生成 ===")
         build_themes_site()
         print("=== 付録生成 ===")
-        build_appendix_site()
+        build_appendix_site()  # 末尾でフラッシュカード JSON も再生成
         if args.build_only:
             return 0
 
@@ -66,3 +66,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

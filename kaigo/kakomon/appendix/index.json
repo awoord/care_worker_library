@@ -1,6 +1,6 @@
 {
   "title": "付録",
-  "count": 20,
+  "count": 23,
   "groups": [
     {
       "title": "NGワード",
@@ -121,8 +121,8 @@
     },
     {
       "title": "選択肢の分類",
-      "count": 12,
-      "displayCount": 12,
+      "count": 31,
+      "displayCount": 31,
       "themes": [
         {
           "title": "選択肢の分類（語列挙）",
@@ -139,10 +139,10 @@
           "title": "選択肢の分類（定義説明）",
           "label": "定義説明",
           "slug": "5fd04ad39e75",
-          "count": 3,
-          "recentCount": 3,
+          "count": 5,
+          "recentCount": 5,
           "olderCount": 0,
-          "displayCount": 3,
+          "displayCount": 5,
           "missingCount": 0,
           "href": "view.html?t=5fd04ad39e75"
         },
@@ -150,10 +150,10 @@
           "title": "選択肢の分類（全部適切に見える）",
           "label": "全部適切に見える",
           "slug": "cd931c2314a7",
-          "count": 3,
-          "recentCount": 3,
+          "count": 10,
+          "recentCount": 10,
           "olderCount": 0,
-          "displayCount": 3,
+          "displayCount": 10,
           "missingCount": 0,
           "href": "view.html?t=cd931c2314a7"
         },
@@ -167,6 +167,57 @@
           "displayCount": 3,
           "missingCount": 0,
           "href": "view.html?t=bbdcce1cb30c"
+        },
+        {
+          "title": "選択肢の分類（存在しない定義）",
+          "label": "存在しない定義",
+          "slug": "9b3b735fee69",
+          "count": 5,
+          "recentCount": 5,
+          "olderCount": 0,
+          "displayCount": 5,
+          "missingCount": 0,
+          "href": "view.html?t=9b3b735fee69"
+        },
+        {
+          "title": "選択肢の分類（優先順位）",
+          "label": "優先順位",
+          "slug": "9e378c5628af",
+          "count": 5,
+          "recentCount": 5,
+          "olderCount": 0,
+          "displayCount": 5,
+          "missingCount": 0,
+          "href": "view.html?t=9e378c5628af"
+        }
+      ]
+    },
+    {
+      "title": "日本語練習",
+      "count": 10,
+      "displayCount": 10,
+      "themes": [
+        {
+          "title": "日本語練習（単文）",
+          "label": "単文",
+          "slug": "a7bfd1340152",
+          "count": 5,
+          "recentCount": 5,
+          "olderCount": 0,
+          "displayCount": 5,
+          "missingCount": 0,
+          "href": "view.html?t=a7bfd1340152"
+        },
+        {
+          "title": "日本語練習（複文）",
+          "label": "複文",
+          "slug": "dfbb17358dd1",
+          "count": 5,
+          "recentCount": 5,
+          "olderCount": 0,
+          "displayCount": 5,
+          "missingCount": 0,
+          "href": "view.html?t=dfbb17358dd1"
         }
       ]
     }
@@ -195,13 +246,13 @@
       "href": "view.html?t=4145ad6db635"
     },
     {
-      "title": "例外ワード（控える・避ける）",
-      "label": "例外ワード（控える・避ける）",
+      "title": "例外問題",
+      "label": "例外問題",
       "slug": "3776ab3a3cb9",
-      "count": 8,
-      "recentCount": 8,
+      "count": 10,
+      "recentCount": 10,
       "olderCount": 0,
-      "displayCount": 8,
+      "displayCount": 10,
       "missingCount": 0,
       "href": "view.html?t=3776ab3a3cb9"
     },
@@ -215,17 +266,6 @@
       "displayCount": 8,
       "missingCount": 0,
       "href": "view.html?t=aeec12485625"
-    },
-    {
-      "title": "選択肢の内容がすべて適切な問題",
-      "label": "選択肢の内容がすべて適切な問題",
-      "slug": "b04231461601",
-      "count": 5,
-      "recentCount": 5,
-      "olderCount": 0,
-      "displayCount": 5,
-      "missingCount": 0,
-      "href": "view.html?t=b04231461601"
     },
     {
       "title": "不適切問題",
@@ -373,13 +413,13 @@
       "href": "view.html?t=eaa283effd30"
     },
     {
-      "title": "例外ワード（控える・避ける）",
-      "label": "例外ワード（控える・避ける）",
+      "title": "例外問題",
+      "label": "例外問題",
       "slug": "3776ab3a3cb9",
-      "count": 8,
-      "recentCount": 8,
+      "count": 10,
+      "recentCount": 10,
       "olderCount": 0,
-      "displayCount": 8,
+      "displayCount": 10,
       "missingCount": 0,
       "href": "view.html?t=3776ab3a3cb9"
     },
@@ -395,6 +435,28 @@
       "href": "view.html?t=aeec12485625"
     },
     {
+      "title": "日本語練習（単文）",
+      "label": "日本語練習（単文）",
+      "slug": "a7bfd1340152",
+      "count": 5,
+      "recentCount": 5,
+      "olderCount": 0,
+      "displayCount": 5,
+      "missingCount": 0,
+      "href": "view.html?t=a7bfd1340152"
+    },
+    {
+      "title": "日本語練習（複文）",
+      "label": "日本語練習（複文）",
+      "slug": "dfbb17358dd1",
+      "count": 5,
+      "recentCount": 5,
+      "olderCount": 0,
+      "displayCount": 5,
+      "missingCount": 0,
+      "href": "view.html?t=dfbb17358dd1"
+    },
+    {
       "title": "過去問の再利用",
       "label": "過去問の再利用",
       "slug": "4145ad6db635",
@@ -404,17 +466,6 @@
       "displayCount": 24,
       "missingCount": 0,
       "href": "view.html?t=4145ad6db635"
-    },
-    {
-      "title": "選択肢の内容がすべて適切な問題",
-      "label": "選択肢の内容がすべて適切な問題",
-      "slug": "b04231461601",
-      "count": 5,
-      "recentCount": 5,
-      "olderCount": 0,
-      "displayCount": 5,
-      "missingCount": 0,
-      "href": "view.html?t=b04231461601"
     },
     {
       "title": "選択肢の分類（1適切・他不適切）",
@@ -428,24 +479,46 @@
       "href": "view.html?t=bbdcce1cb30c"
     },
     {
+      "title": "選択肢の分類（優先順位）",
+      "label": "選択肢の分類（優先順位）",
+      "slug": "9e378c5628af",
+      "count": 5,
+      "recentCount": 5,
+      "olderCount": 0,
+      "displayCount": 5,
+      "missingCount": 0,
+      "href": "view.html?t=9e378c5628af"
+    },
+    {
       "title": "選択肢の分類（全部適切に見える）",
       "label": "選択肢の分類（全部適切に見える）",
       "slug": "cd931c2314a7",
-      "count": 3,
-      "recentCount": 3,
+      "count": 10,
+      "recentCount": 10,
       "olderCount": 0,
-      "displayCount": 3,
+      "displayCount": 10,
       "missingCount": 0,
       "href": "view.html?t=cd931c2314a7"
+    },
+    {
+      "title": "選択肢の分類（存在しない定義）",
+      "label": "選択肢の分類（存在しない定義）",
+      "slug": "9b3b735fee69",
+      "count": 5,
+      "recentCount": 5,
+      "olderCount": 0,
+      "displayCount": 5,
+      "missingCount": 0,
+      "href": "view.html?t=9b3b735fee69"
     },
     {
       "title": "選択肢の分類（定義説明）",
       "label": "選択肢の分類（定義説明）",
       "slug": "5fd04ad39e75",
-      "count": 3,
-      "recentCount": 3,
+      "count": 5,
+      "recentCount": 5,
       "olderCount": 0,
-      "displayCount": 3,
+      "displayCount": 5,
       "missingCount": 0,
       "href": "view.html?t=5fd04ad39e75"
     },
